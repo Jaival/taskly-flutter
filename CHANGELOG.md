@@ -1,5 +1,34 @@
 # Changelog
 
+## [2.2.0](https://github.com/Jaival/taskly-flutter/compare/v2.1.0...v2.2.0) (2026-12-23)
+
+
+### Features
+
+* **projects:** give Kanban board full width on desktop project detail ([0c56b69](https://github.com/Jaival/taskly-flutter/commit/0c56b698b298b03343aa050351ebefd06a11e4ce))
+* Studio Pinboard UI polish, accessibility fixes, unified task inspector, and bundled fonts ([74d700e](https://github.com/Jaival/taskly-flutter/commit/74d700ed3905e59aae49ed228b50e7c3e9eee0dd))
+* **tasks:** add unified task detail and comments inspector ([981b9ca](https://github.com/Jaival/taskly-flutter/commit/981b9ca56a673dee8013cf5e02868ff7d9605ce7))
+* **ui:** apply Studio Pinboard theme and layout foundation ([8989b1d](https://github.com/Jaival/taskly-flutter/commit/8989b1dc9a8309ed35d941c80bb83edd04f4d08a))
+* **ui:** bundle offline Studio Pinboard fonts and refresh screenshots ([396a886](https://github.com/Jaival/taskly-flutter/commit/396a886855a5e996228f5218205e61c01005e277))
+
+
+### Bug Fixes
+
+* **a11y:** expose tap and focus semantics on palette tiles and stat cards ([c027c09](https://github.com/Jaival/taskly-flutter/commit/c027c09ecbc7ecde3e67701d1e4c77a458593fd7))
+* **a11y:** resolve 200% text-scale overflows and clipping across views ([869f68f](https://github.com/Jaival/taskly-flutter/commit/869f68f6aaf3a6d71f000b7ec6272799cd36b7ef))
+* **auth:** prevent ChangePasswordDialog from popping ProfilePage when dismissed in flight ([148e4a8](https://github.com/Jaival/taskly-flutter/commit/148e4a8ab752b6135196a45636588e76a7df439c))
+* **data:** harden account deletion offline handling, invite batches, and undo delete ([c0d7db3](https://github.com/Jaival/taskly-flutter/commit/c0d7db393c459395cc75949552ec1423a22f3ea9))
+* **forms:** polish profile save order, auth signup, invites cap, and leap-year parsing ([f83a3c6](https://github.com/Jaival/taskly-flutter/commit/f83a3c658ddbb9ff1cdcea6359ec98e70a02049f))
+* **home:** keep greeting visible in welcome state and stabilize integration test ([a64c07b](https://github.com/Jaival/taskly-flutter/commit/a64c07b4670f5274fa6be455f50c0d96a90cb7d4))
+* **router:** harden ?from= return path parsing against malformed URIs ([e2aa2f5](https://github.com/Jaival/taskly-flutter/commit/e2aa2f50717b06a5c5b9ee727a71ab5d40e38354))
+* **tasks:** restore search pill borders and guard empty filtered export ([08c0d73](https://github.com/Jaival/taskly-flutter/commit/08c0d73bc5f844b2e8de42ac501b77d77e083033))
+* **tasks:** validate Quick Add title and label limits and guard mounted state ([6bf5f34](https://github.com/Jaival/taskly-flutter/commit/6bf5f348dd9f98fd635bc9f181f436f9de183092))
+
+
+### Performance
+
+* **data:** deduplicate project task listeners and harden SW/export ([6c78224](https://github.com/Jaival/taskly-flutter/commit/6c78224a6299e555cba4e34c1591ef974976b1f4))
+
 ## [2.1.0](https://github.com/Jaival/taskly-flutter/compare/v2.0.0...v2.1.0) (2026-10-17)
 
 
