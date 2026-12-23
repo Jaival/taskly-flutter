@@ -140,7 +140,12 @@ String? authRedirect({required bool signedIn, required Uri uri}) {
     ).toString();
   }
   if (signedIn && isPublic) {
-    final from = uri.queryParameters['from'];
+    final String? from;
+    try {
+      from = uri.queryParameters['from'];
+    } on Object {
+      return Routes.home;
+    }
     return _isSafeReturnPath(from) ? from : Routes.home;
   }
   return null;
@@ -148,11 +153,24 @@ String? authRedirect({required bool signedIn, required Uri uri}) {
 
 /// Only allow relative in-app paths, so `?from=` can't redirect off-site or
 /// back into a public page.
-bool _isSafeReturnPath(String? path) =>
-    path != null &&
-    path.startsWith('/') &&
-    !path.startsWith('//') &&
-    !_publicPaths.contains(Uri.parse(path).path);
+bool _isSafeReturnPath(String? path) {
+  if (path == null || !path.startsWith('/') || path.startsWith('//')) {
+    return false;
+  }
+  final uri = Uri.tryParse(path);
+  if (uri == null ||
+      uri.hasScheme ||
+      uri.host.isNotEmpty ||
+      uri.path.startsWith('//')) {
+    return false;
+  }
+  try {
+    Uri.decodeFull(path);
+  } on Object {
+    return false;
+  }
+  return !_publicPaths.contains(uri.path);
+}
 
 /// Notifies go_router to re-run [GoRouter.redirect] whenever auth state
 /// changes.
