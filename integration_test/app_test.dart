@@ -48,7 +48,7 @@ void main() {
     await tester.tapVisible(
       find.widgetWithText(FilledButton, 'Create account'),
     );
-    await tester.pumpUntilFound(find.text('Hi, Grace'));
+    await tester.pumpUntilFound(find.text('Welcome to Taskly'));
 
     await tester.tap(find.text('Projects').last);
     await tester.pumpUntilFound(find.text('New project'));

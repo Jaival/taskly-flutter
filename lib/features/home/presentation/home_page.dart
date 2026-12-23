@@ -52,32 +52,60 @@ class HomePage extends ConsumerWidget {
         );
     final projects = ref.watch(projectsProvider);
 
-    // A brand-new account: nothing to summarise yet.
+    final greeting = Text(switch (user?.firstName) {
+      final name? => 'Hi, $name',
+      null => 'Hi there',
+    }, style: Theme.of(context).textTheme.headlineSmall);
+
+    // A brand-new account: nothing to summarise yet. Keep the greeting header
+    // consistent across loading -> empty so the page does not flash.
     if (tasks case AsyncData(value: [])) {
       if (projects case AsyncData(value: [])) {
-        return EmptyState(
-          icon: Icons.waving_hand_outlined,
-          title: 'Welcome to Taskly',
-          message:
-              'Create a project to plan work with other people, or add a '
-              'task just for yourself.',
-          action: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              FilledButton.icon(
-                onPressed: () => _createProject(context),
-                icon: const Icon(Icons.folder_outlined),
-                label: const Text('Create a project'),
-              ),
-              OutlinedButton.icon(
-                // Once saved, the dashboard replaces this and lists it.
-                onPressed: () => showTaskForm(context),
-                icon: const Icon(Icons.task_alt_outlined),
-                label: const Text('Add a task'),
-              ),
-            ],
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: greeting,
+                ),
+                Expanded(
+                  child: EmptyState(
+                    icon: Icons.waving_hand_outlined,
+                    title: 'Welcome to Taskly',
+                    message:
+                        'Create a project to plan work with other people, or '
+                        'add a task just for yourself.',
+                    action: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: () => _createProject(context),
+                          icon: const Icon(Icons.folder_outlined),
+                          label: const Text('Create a project'),
+                        ),
+                        OutlinedButton.icon(
+                          // Once saved, the dashboard replaces this and lists it.
+                          onPressed: () => showTaskForm(context),
+                          icon: const Icon(Icons.task_alt_outlined),
+                          label: const Text('Add a task'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       }
@@ -99,10 +127,7 @@ class HomePage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                Text(switch (user?.firstName) {
-                  final name? => 'Hi, $name',
-                  null => 'Hi there',
-                }, style: Theme.of(context).textTheme.headlineSmall),
+                greeting,
                 const SizedBox(height: AppSpacing.md),
                 if (wide)
                   // Studio Pinboard: active tasks start at the top left, while

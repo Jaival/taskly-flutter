@@ -74,6 +74,15 @@ void main() {
       find.bySemanticsLabel('$label: $count');
 
   group('a new account is welcomed, and', () {
+    testWidgets('keeps the greeting visible when transitioning to welcome', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      expect(find.text('Hi, Ada'), findsOneWidget);
+      expect(find.text('Welcome to Taskly'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('can create a project right there', (tester) async {
       await pumpHome(tester);
       expect(find.text('Welcome to Taskly'), findsOneWidget);
