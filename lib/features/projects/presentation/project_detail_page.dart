@@ -93,6 +93,7 @@ class _ProjectDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uid = ref.watch(currentUserProvider)?.uid ?? '';
     final members = watchMembers(ref, project);
+    final view = ref.watch(taskViewProvider);
 
     final tasks = ProjectTaskList(
       projectId: project.id,
@@ -104,8 +105,9 @@ class _ProjectDetails extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Side by side when there's room, tasks first.
-        final wide = constraints.maxWidth >= 900;
+        // Side by side in list view when there's room; full width for the
+        // Kanban board so all three columns fit without horizontal scrolling.
+        final sideBySide = constraints.maxWidth >= 900 && view == TaskView.list;
         return Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -115,7 +117,7 @@ class _ProjectDetails extends ConsumerWidget {
               children: [
                 _Summary(project: project),
                 const SizedBox(height: AppSpacing.lg),
-                if (wide)
+                if (sideBySide)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
