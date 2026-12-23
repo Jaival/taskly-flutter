@@ -19,8 +19,7 @@ import 'checklist_progress.dart';
 import 'due_date_label.dart';
 import 'label_chip.dart';
 import 'repeat_label.dart';
-import 'task_activity_sheet.dart';
-import 'task_form.dart';
+import 'task_detail_sheet.dart';
 
 /// The [pendingDeletionsProvider] key for [task].
 String taskDeletionKey(Task task) => switch (task.projectId) {
@@ -182,12 +181,18 @@ class TaskCard extends ConsumerWidget {
           _TaskMenu(
             task: task,
             canEdit: canEdit,
-            onEdit: () => showTaskForm(context, task: task, members: members),
-            onComments: () => showTaskActivity(
+            onEdit: () => showTaskDetail(
               context,
               task: task,
               members: members,
-              canModerate: canEdit,
+              canEdit: canEdit,
+            ),
+            onComments: () => showTaskDetail(
+              context,
+              task: task,
+              members: members,
+              canEdit: canEdit,
+              initialTab: TaskDetailTab.activity,
             ),
             onDelete: () => _delete(context, ref),
           ),
@@ -211,9 +216,12 @@ class TaskCard extends ConsumerWidget {
               : Border(left: BorderSide(color: stripeColor, width: 3)),
         ),
         child: InkWell(
-          onTap: canEdit
-              ? () => showTaskForm(context, task: task, members: members)
-              : null,
+          onTap: () => showTaskDetail(
+            context,
+            task: task,
+            members: members,
+            canEdit: canEdit,
+          ),
           child: row,
         ),
       ),

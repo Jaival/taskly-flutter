@@ -17,9 +17,8 @@ import 'checklist_progress.dart';
 import 'due_date_label.dart';
 import 'label_chip.dart';
 import 'repeat_label.dart';
-import 'task_activity_sheet.dart';
 import 'task_card.dart';
-import 'task_form.dart';
+import 'task_detail_sheet.dart';
 
 /// A project's tasks as a board: a column per status. Drag a card to
 /// another column to change its status (press and hold first on a phone),
@@ -315,9 +314,12 @@ class BoardCard extends ConsumerWidget {
               : Border(left: BorderSide(color: stripeColor, width: 3)),
         ),
         child: InkWell(
-          onTap: canEdit
-              ? () => showTaskForm(context, task: task, members: members)
-              : null,
+          onTap: () => showTaskDetail(
+            context,
+            task: task,
+            members: members,
+            canEdit: canEdit,
+          ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -342,11 +344,12 @@ class BoardCard extends ConsumerWidget {
                       task: task,
                       canMove: canMove,
                       canDelete: canEdit,
-                      onComments: () => showTaskActivity(
+                      onComments: () => showTaskDetail(
                         context,
                         task: task,
                         members: members,
-                        canModerate: canEdit,
+                        canEdit: canEdit,
+                        initialTab: TaskDetailTab.activity,
                       ),
                       onDelete: () => _delete(context, ref),
                     ),

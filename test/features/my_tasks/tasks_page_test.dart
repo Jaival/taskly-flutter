@@ -727,7 +727,11 @@ void main() {
       expect(await taskActions(tester, 'Proofread'), ['Comments']);
       await tester.tap(find.text('Proofread'));
       await tester.pumpAndSettle();
+      // Viewers can open the read-only detail inspector, not the edit form.
       expect(find.text('Edit task'), findsNothing);
+      expect(find.text('Save'), findsNothing);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
 
       await tester.tap(checkboxFor('Proofread'));
       await tester.pumpAndSettle();

@@ -58,6 +58,7 @@ class TaskForm extends ConsumerStatefulWidget {
     this.title,
     this.priority,
     this.labels = const [],
+    this.showTitle = true,
   });
 
   /// Null to create a new task.
@@ -79,6 +80,10 @@ class TaskForm extends ConsumerStatefulWidget {
   final String? title;
   final Priority? priority;
   final List<TaskLabel> labels;
+
+  /// Whether to render the "New task" / "Edit task" heading inside the form.
+  /// False when embedded in [TaskDetailSheet], which supplies its own header.
+  final bool showTitle;
 
   @override
   ConsumerState<TaskForm> createState() => _TaskFormState();
@@ -232,11 +237,13 @@ class _TaskFormState extends ConsumerState<TaskForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              _isNew ? 'New task' : 'Edit task',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: AppSpacing.lg),
+            if (widget.showTitle) ...[
+              Text(
+                _isNew ? 'New task' : 'Edit task',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             TextFormField(
               controller: _title,
               autofocus: _isNew,
