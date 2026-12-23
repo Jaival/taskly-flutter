@@ -74,6 +74,8 @@ class _TaskSearchFieldState extends ConsumerState<TaskSearchField> {
     ref.listen(taskSearchRequestProvider, (_, requestedAt) {
       if (requestedAt != null) _answerRequest();
     });
+    const pillRadius = BorderRadius.all(Radius.circular(28));
+    final primary = Theme.of(context).colorScheme.primary;
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () {
@@ -95,8 +97,16 @@ class _TaskSearchFieldState extends ConsumerState<TaskSearchField> {
             // A rounded, filled box that sits in the bar, not an outline.
             filled: true,
             border: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(28)),
+              borderRadius: pillRadius,
               borderSide: BorderSide.none,
+            ),
+            enabledBorder: const OutlineInputBorder(
+              borderRadius: pillRadius,
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: pillRadius,
+              borderSide: BorderSide(color: primary, width: 2),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -180,6 +190,7 @@ class _OptionsMenu extends ConsumerWidget {
     final List<MyTask> items = ref
         .read(activeTaskFilterProvider)
         .apply(ref.read(visibleTasksProvider).value ?? const [], now);
+    if (items.isEmpty) return;
     final name = 'taskly-tasks-${now.toIso8601String().substring(0, 10)}';
     final dated = items.where((item) => item.task.dueDate != null).length;
     final undated = items.length - dated;
@@ -224,7 +235,10 @@ class _OptionsMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sort = ref.watch(taskFilterProvider.select((filter) => filter.sort));
-    final hasTasks = ref.watch(visibleTasksProvider).value?.isNotEmpty ?? false;
+    final items = ref.watch(visibleTasksProvider).value;
+    final filter = ref.watch(activeTaskFilterProvider);
+    final hasTasks =
+        items != null && filter.apply(items, DateTime.now()).isNotEmpty;
     final theme = Theme.of(context);
 
     return MenuAnchor(

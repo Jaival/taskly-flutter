@@ -386,6 +386,37 @@ void main() {
       expect(find.text('Exported 1 task.'), findsOneWidget);
     });
 
+    testWidgets('export is disabled when filters match no tasks', (
+      tester,
+    ) async {
+      await seedTask('a', title: 'Send the invoice');
+      await pumpTasks(tester);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Search tasks'),
+        'nonexistent',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('View options'));
+      await tester.pumpAndSettle();
+
+      final csvButton = tester.widget<MenuItemButton>(
+        find.ancestor(
+          of: find.text('Export spreadsheet (.csv)'),
+          matching: find.byType(MenuItemButton),
+        ),
+      );
+      final icalButton = tester.widget<MenuItemButton>(
+        find.ancestor(
+          of: find.text('Export calendar (.ics)'),
+          matching: find.byType(MenuItemButton),
+        ),
+      );
+      expect(csvButton.onPressed, isNull);
+      expect(icalButton.onPressed, isNull);
+      expect(saved, isEmpty);
+    });
+
     testWidgets('closing the share sheet says nothing', (tester) async {
       await seedTask('a', title: 'Send the invoice');
       await pumpTasks(tester, saveFile: (file) async => false);
