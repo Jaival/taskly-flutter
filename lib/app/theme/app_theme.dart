@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'app_motion.dart';
 import 'app_palette.dart';
 import 'app_spacing.dart';
 import 'device_colors.dart';
@@ -10,11 +12,28 @@ import 'priority_colors.dart';
 
 typedef TextThemeBuilder = TextTheme Function(TextTheme base);
 
-/// Builds the app's themes, in the style of shadcn/ui: grey surfaces told
-/// apart by thin borders rather than shadows, and the palette's accent kept
-/// for actions and selections.
+/// Pairs Space Grotesk for headings and counters with DM Sans for UI body copy.
+TextTheme _studioPinboardTextTheme(TextTheme base) {
+  final body = GoogleFonts.dmSansTextTheme(base);
+  TextStyle? heading(TextStyle? style, {FontWeight? weight}) => style == null
+      ? null
+      : GoogleFonts.spaceGrotesk(textStyle: style, fontWeight: weight);
+  return body.copyWith(
+    displayLarge: heading(base.displayLarge),
+    displayMedium: heading(base.displayMedium),
+    displaySmall: heading(base.displaySmall),
+    headlineLarge: heading(base.headlineLarge, weight: FontWeight.w600),
+    headlineMedium: heading(base.headlineMedium, weight: FontWeight.w600),
+    headlineSmall: heading(base.headlineSmall, weight: FontWeight.w600),
+    titleLarge: heading(base.titleLarge, weight: FontWeight.w600),
+    titleMedium: heading(base.titleMedium, weight: FontWeight.w600),
+  );
+}
+
+/// Builds the app's Studio Pinboard themes: pinned crisp cards over a quiet
+/// tinted board surface, with the palette's accent kept for actions and focus.
 class AppTheme {
-  const AppTheme({this.textThemeBuilder = GoogleFonts.interTextTheme});
+  const AppTheme({this.textThemeBuilder = _studioPinboardTextTheme});
 
   /// Applies the app font. Tests replace this to avoid fetching fonts over the
   /// network.
@@ -85,6 +104,21 @@ class AppTheme {
 
     return base.copyWith(
       textTheme: textThemeBuilder(base.textTheme),
+      // Replace Material 3's slow 450ms InkSparkle with instant hover/press
+      // feedback so frequent workspace clicks feel immediate.
+      splashFactory: NoSplash.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          // Keep native back gestures on mobile; use snappy studio transitions
+          // on desktop and web.
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: StudioPageTransitionsBuilder(),
+          TargetPlatform.macOS: StudioPageTransitionsBuilder(),
+          TargetPlatform.windows: StudioPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: StudioPageTransitionsBuilder(),
+        },
+      ),
       extensions: [
         PriorityColors.fromTokens(t),
         t.isDark ? LabelColors.dark : LabelColors.light,
@@ -99,18 +133,18 @@ class AppTheme {
         color: t.card,
         elevation: 0,
         clipBehavior: Clip.antiAlias,
-        shape: rounded(AppRadius.lgAll, border),
+        shape: rounded(AppRadius.mdAll, border),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: t.card,
-        shape: rounded(AppRadius.lgAll, border),
+        shape: rounded(AppRadius.mdAll, border),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: t.card,
         modalBackgroundColor: t.card,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.lg),
+            top: Radius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -136,6 +170,8 @@ class AppTheme {
         shape: rounded(AppRadius.lgAll, border),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: t.card,
         border: const OutlineInputBorder(borderRadius: AppRadius.smAll),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.smAll,
@@ -147,25 +183,42 @@ class AppTheme {
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: ButtonStyle(shape: controlShape),
+        style: ButtonStyle(
+          shape: controlShape,
+          animationDuration: AppMotion.fast,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ButtonStyle(shape: controlShape),
+        style: ButtonStyle(
+          shape: controlShape,
+          animationDuration: AppMotion.fast,
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
           shape: controlShape,
+          animationDuration: AppMotion.fast,
           side: WidgetStatePropertyAll(BorderSide(color: t.input)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: ButtonStyle(shape: controlShape),
+        style: ButtonStyle(
+          shape: controlShape,
+          animationDuration: AppMotion.fast,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(animationDuration: AppMotion.fast),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           shape: controlShape,
+          animationDuration: AppMotion.fast,
           side: WidgetStatePropertyAll(BorderSide(color: t.input)),
         ),
+      ),
+      tooltipTheme: const TooltipThemeData(
+        waitDuration: Duration(milliseconds: 350),
       ),
       chipTheme: ChipThemeData(
         shape: rounded(AppRadius.smAll, BorderSide(color: t.input)),

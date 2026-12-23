@@ -72,77 +72,126 @@ class PaletteTokens {
     background,
   );
 
-  /// The focus ring.
-  Color get ring =>
-      Color.alphaBlend(primary.withValues(alpha: 0.55), background);
+  /// The focus ring: full-strength accent so keyboard focus always clears 3:1.
+  Color get ring => primary;
 }
 
-/// A shadcn base colour: the steps of a Tailwind grey that the tokens use.
+/// Neutral surface and text steps for a palette's pinboard canvas and slips.
 class _Grey {
-  const _Grey(
-    this.s50,
-    this.s100,
-    this.s200,
-    this.s400,
-    this.s500,
-    this.s800,
-    this.s900,
-    this.s950,
-  );
+  const _Grey({
+    required this.canvasLight,
+    required this.sidebarLight,
+    required this.mutedLight,
+    required this.borderLight,
+    required this.inputLight,
+    required this.mutedFgLight,
+    required this.fgLight,
+    required this.canvasDark,
+    required this.sidebarDark,
+    required this.cardDark,
+    required this.mutedDark,
+    required this.borderDark,
+    required this.inputDark,
+    required this.mutedFgDark,
+    required this.fgDark,
+  });
 
-  final Color s50, s100, s200, s400, s500, s800, s900, s950;
+  final Color canvasLight,
+      sidebarLight,
+      mutedLight,
+      borderLight,
+      inputLight,
+      mutedFgLight,
+      fgLight;
+  final Color canvasDark,
+      sidebarDark,
+      cardDark,
+      mutedDark,
+      borderDark,
+      inputDark,
+      mutedFgDark,
+      fgDark;
 }
 
-const _zinc = _Grey(
-  Color(0xFFFAFAFA),
-  Color(0xFFF4F4F5),
-  Color(0xFFE4E4E7),
-  Color(0xFF9F9FA9),
-  Color(0xFF71717B),
-  Color(0xFF27272A),
-  Color(0xFF18181B),
-  Color(0xFF09090B),
+/// Cool linen-slate studio pinboard (Taskly Violet, Emerald, Device colours).
+const _linen = _Grey(
+  canvasLight: Color(0xFFEFF1F5),
+  sidebarLight: Color(0xFFE6E9F0),
+  mutedLight: Color(0xFFE2E6EE),
+  borderLight: Color(0xFFD6DBE5),
+  inputLight: Color(0xFF737B8C),
+  mutedFgLight: Color(0xFF525866),
+  fgLight: Color(0xFF11131A),
+  canvasDark: Color(0xFF0E1015),
+  sidebarDark: Color(0xFF13161D),
+  cardDark: Color(0xFF181B22),
+  mutedDark: Color(0xFF1E222B),
+  borderDark: Color(0xFF282D3A),
+  inputDark: Color(0xFF6A7285),
+  mutedFgDark: Color(0xFF98A0B3),
+  fgDark: Color(0xFFF2F4F8),
 );
 
 const _neutral = _Grey(
-  Color(0xFFFAFAFA),
-  Color(0xFFF5F5F5),
-  Color(0xFFE5E5E5),
-  Color(0xFFA1A1A1),
-  Color(0xFF737373),
-  Color(0xFF262626),
-  Color(0xFF171717),
-  Color(0xFF0A0A0A),
+  canvasLight: Color(0xFFF2F2F2),
+  sidebarLight: Color(0xFFE9E9E9),
+  mutedLight: Color(0xFFE5E5E5),
+  borderLight: Color(0xFFD8D8D8),
+  inputLight: Color(0xFF737373),
+  mutedFgLight: Color(0xFF525252),
+  fgLight: Color(0xFF0A0A0A),
+  canvasDark: Color(0xFF0A0A0A),
+  sidebarDark: Color(0xFF121212),
+  cardDark: Color(0xFF171717),
+  mutedDark: Color(0xFF242424),
+  borderDark: Color(0xFF2C2C2C),
+  inputDark: Color(0xFF6E6E6E),
+  mutedFgDark: Color(0xFFA1A1A1),
+  fgDark: Color(0xFFFAFAFA),
 );
 
 const _slate = _Grey(
-  Color(0xFFF8FAFC),
-  Color(0xFFF1F5F9),
-  Color(0xFFE2E8F0),
-  Color(0xFF90A1B9),
-  Color(0xFF62748E),
-  Color(0xFF1D293D),
-  Color(0xFF0F172B),
-  Color(0xFF020618),
+  canvasLight: Color(0xFFEEF2F6),
+  sidebarLight: Color(0xFFE4EAF1),
+  mutedLight: Color(0xFFE0E7F0),
+  borderLight: Color(0xFFD2DCE8),
+  inputLight: Color(0xFF6B7C93),
+  mutedFgLight: Color(0xFF4B5C74),
+  fgLight: Color(0xFF0B1220),
+  canvasDark: Color(0xFF080D18),
+  sidebarDark: Color(0xFF0E1525),
+  cardDark: Color(0xFF131C2E),
+  mutedDark: Color(0xFF1D293D),
+  borderDark: Color(0xFF25344D),
+  inputDark: Color(0xFF647794),
+  mutedFgDark: Color(0xFF96A7C0),
+  fgDark: Color(0xFFF8FAFC),
 );
 
 const _stone = _Grey(
-  Color(0xFFFAFAF9),
-  Color(0xFFF5F5F4),
-  Color(0xFFE7E5E4),
-  Color(0xFFA6A09B),
-  Color(0xFF79716B),
-  Color(0xFF292524),
-  Color(0xFF1C1917),
-  Color(0xFF0C0A09),
+  canvasLight: Color(0xFFF3F1ED),
+  sidebarLight: Color(0xFFEAE7E1),
+  mutedLight: Color(0xFFE6E2DC),
+  borderLight: Color(0xFFDAD5CD),
+  inputLight: Color(0xFF78716B),
+  mutedFgLight: Color(0xFF57524D),
+  fgLight: Color(0xFF141210),
+  canvasDark: Color(0xFF0D0B0A),
+  sidebarDark: Color(0xFF151210),
+  cardDark: Color(0xFF1B1816),
+  mutedDark: Color(0xFF26221F),
+  borderDark: Color(0xFF312C28),
+  inputDark: Color(0xFF736B65),
+  mutedFgDark: Color(0xFFA8A19B),
+  fgDark: Color(0xFFFAFAF9),
 );
 
-/// The colour themes the user can pick from in Settings. Each pairs a grey
-/// with one accent, in light and dark.
+/// The colour themes the user can pick from in Settings. Each pairs a
+/// pinboard neutral with one accent, in light and dark.
 enum AppPalette {
   taskly(
     'Taskly Violet',
-    _zinc,
+    _linen,
     lightPrimary: Color(0xFF6148D1),
     darkPrimary: Color(0xFF968DFD),
   ),
@@ -163,7 +212,7 @@ enum AppPalette {
   ),
   emerald(
     'Emerald',
-    _zinc,
+    _linen,
     lightPrimary: Color(0xFF007A55),
     darkPrimary: Color(0xFF00D492),
   ),
@@ -185,11 +234,11 @@ enum AppPalette {
     lightHigh: Color(0xFFFE9A00),
     darkHigh: Color(0xFFFFB900),
   ),
-  // The accent of the device's own theme (see [DeviceColors]), with zinc
-  // greys. Taskly Violet's accent where the device has none.
+  // The accent of the device's own theme (see [DeviceColors]), with linen
+  // neutrals. Taskly Violet's accent where the device has none.
   device(
     'Device colours',
-    _zinc,
+    _linen,
     lightPrimary: Color(0xFF6148D1),
     darkPrimary: Color(0xFF968DFD),
   );
@@ -222,10 +271,10 @@ enum AppPalette {
     final g = _grey;
     final fromDevice = this == device ? deviceColors : null;
     final (lightPrimary, onLightPrimary) = fromDevice == null
-        ? (this.lightPrimary, g.s50)
+        ? (this.lightPrimary, const Color(0xFFFFFFFF))
         : (fromDevice.light, fromDevice.onLight);
     final (darkPrimary, onDarkPrimary) = fromDevice == null
-        ? (this.darkPrimary, g.s950)
+        ? (this.darkPrimary, g.canvasDark)
         : (fromDevice.dark, fromDevice.onDark);
     // An accent from the device can be any colour. When it's close to a
     // priority's, that priority changes, as in Ocean and Ember.
@@ -244,41 +293,41 @@ enum AppPalette {
     return switch (brightness) {
       Brightness.light => PaletteTokens(
         brightness: brightness,
-        background: const Color(0xFFFFFFFF),
-        foreground: g.s950,
+        background: g.canvasLight,
+        foreground: g.fgLight,
         card: const Color(0xFFFFFFFF),
-        sidebar: g.s50,
-        muted: g.s100,
-        mutedForeground: g.s500,
-        border: g.s200,
-        input: g.s200,
-        outline: g.s400,
+        sidebar: g.sidebarLight,
+        muted: g.mutedLight,
+        mutedForeground: g.mutedFgLight,
+        border: g.borderLight,
+        input: g.inputLight,
+        outline: g.mutedFgLight,
         primary: lightPrimary,
         onPrimary: onLightPrimary,
-        destructive: const Color(0xFFE7000B),
+        destructive: const Color(0xFFC81E1E),
         onDestructive: const Color(0xFFFFFFFF),
-        success: const Color(0xFF00A63E),
-        urgent: const Color(0xFFFB2C36),
+        success: const Color(0xFF008A33),
+        urgent: const Color(0xFFDC2626),
         high: lightHigh,
         medium: lightMedium,
       ),
       Brightness.dark => PaletteTokens(
         brightness: brightness,
-        background: g.s950,
-        foreground: g.s50,
-        card: g.s900,
-        sidebar: g.s900,
-        muted: g.s800,
-        mutedForeground: g.s400,
-        border: const Color(0x1AFFFFFF),
-        input: const Color(0x26FFFFFF),
-        outline: g.s500,
+        background: g.canvasDark,
+        foreground: g.fgDark,
+        card: g.cardDark,
+        sidebar: g.sidebarDark,
+        muted: g.mutedDark,
+        mutedForeground: g.mutedFgDark,
+        border: g.borderDark,
+        input: g.inputDark,
+        outline: g.mutedFgDark,
         primary: darkPrimary,
         onPrimary: onDarkPrimary,
         destructive: const Color(0xFFFF6467),
-        onDestructive: g.s950,
+        onDestructive: g.canvasDark,
         success: const Color(0xFF00C950),
-        urgent: const Color(0xFFFF6467),
+        urgent: const Color(0xFFF87171),
         high: darkHigh,
         medium: darkMedium,
       ),

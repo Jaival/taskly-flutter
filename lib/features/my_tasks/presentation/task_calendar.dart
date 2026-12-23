@@ -229,7 +229,12 @@ class _Day extends StatelessWidget {
         ? colors.onPrimaryContainer
         : inMonth
         ? colors.onSurface
-        : colors.outline;
+        : colors.onSurfaceVariant;
+    final background = selected
+        ? colors.primaryContainer
+        : inMonth
+        ? Colors.transparent
+        : colors.surfaceContainerLow;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSpacing.sm),
       side: isToday ? BorderSide(color: colors.primary) : BorderSide.none,
@@ -252,7 +257,7 @@ class _Day extends StatelessWidget {
         onTap: onTap,
         excludeSemantics: true,
         child: Material(
-          color: selected ? colors.primaryContainer : Colors.transparent,
+          color: background,
           shape: shape,
           child: InkWell(
             customBorder: shape,

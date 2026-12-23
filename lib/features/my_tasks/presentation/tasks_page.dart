@@ -30,20 +30,26 @@ class TasksPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(visibleTasksProvider);
+    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.medium;
+
+    void openNewTask() => showTaskForm(
+      context,
+      dueDate: switch (ref.read(tasksViewProvider)) {
+        TasksView.calendar => ref.read(calendarDayProvider),
+        TasksView.list => null,
+      },
+    );
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        // From the calendar, a new task is due on the day that's chosen.
-        onPressed: () => showTaskForm(
-          context,
-          dueDate: switch (ref.read(tasksViewProvider)) {
-            TasksView.calendar => ref.read(calendarDayProvider),
-            TasksView.list => null,
-          },
-        ),
-        icon: const Icon(Icons.add),
-        label: const Text('New task'),
-      ),
+      // On wide screens the button sits beside Quick Add once tasks have loaded
+      // so a floating button never overlaps the last task row's actions.
+      floatingActionButton: wide && items is AsyncData
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: openNewTask,
+              icon: const Icon(Icons.add),
+              label: const Text('New task'),
+            ),
       body: switch (items) {
         AsyncData(:final value) => Column(
           children: [
@@ -55,17 +61,35 @@ class TasksPage extends ConsumerWidget {
                   AppSpacing.md,
                   0,
                 ),
-                child: QuickAddField(
-                  // Quick add makes personal tasks, so their labels.
-                  knownLabels: labelsInUse([
-                    for (final item in value)
-                      if (item.project == null) item.task.labels,
-                  ]),
-                  // From the calendar, due on the day that's chosen.
-                  defaultDueDate: switch (ref.watch(tasksViewProvider)) {
-                    TasksView.calendar => ref.watch(calendarDayProvider),
-                    TasksView.list => null,
-                  },
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: QuickAddField(
+                        // Quick add makes personal tasks, so their labels.
+                        knownLabels: labelsInUse([
+                          for (final item in value)
+                            if (item.project == null) item.task.labels,
+                        ]),
+                        // From the calendar, due on the day that's chosen.
+                        defaultDueDate: switch (ref.watch(tasksViewProvider)) {
+                          TasksView.calendar => ref.watch(calendarDayProvider),
+                          TasksView.list => null,
+                        },
+                      ),
+                    ),
+                    if (wide) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      SizedBox(
+                        height: 52,
+                        child: FilledButton.tonalIcon(
+                          onPressed: openNewTask,
+                          icon: const Icon(Icons.add),
+                          label: const Text('New task'),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),

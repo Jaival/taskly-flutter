@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_motion.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/priority_colors.dart';
 import '../../../core/domain/priority.dart';
@@ -98,9 +99,7 @@ class TaskCard extends ConsumerWidget {
     final colors = theme.colorScheme;
     final priorityColors = theme.extension<PriorityColors>()!;
     final done = task.isComplete;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
+    final duration = AppMotion.of(context, AppMotion.fast);
     // Low priority keeps the plain box: only the others call for attention.
     final priorityColor = task.priority == Priority.low
         ? null
@@ -143,7 +142,7 @@ class TaskCard extends ConsumerWidget {
                   // than jumping.
                   AnimatedDefaultTextStyle(
                     duration: duration,
-                    curve: Curves.easeOut,
+                    curve: AppMotion.easeOut,
                     style: theme.textTheme.bodyLarge!.copyWith(
                       fontWeight: FontWeight.w500,
                       color: done ? colors.onSurfaceVariant : colors.onSurface,
@@ -193,13 +192,27 @@ class TaskCard extends ConsumerWidget {
       ),
     );
 
+    final stripeColor =
+        !done &&
+            (task.priority == Priority.immediate ||
+                task.priority == Priority.high)
+        ? priorityColors.of(task.priority)
+        : null;
+
     final card = Card(
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: canEdit
-            ? () => showTaskForm(context, task: task, members: members)
-            : null,
-        child: row,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: stripeColor == null
+              ? null
+              : Border(left: BorderSide(color: stripeColor, width: 4)),
+        ),
+        child: InkWell(
+          onTap: canEdit
+              ? () => showTaskForm(context, task: task, members: members)
+              : null,
+          child: row,
+        ),
       ),
     );
 

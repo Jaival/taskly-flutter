@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_motion.dart';
 import '../../app/theme/app_spacing.dart';
 
 /// Asks the user to confirm an action. Resolves to `true` only if confirmed.
@@ -53,6 +54,12 @@ Future<T?> showAdaptiveSheet<T>(
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: AppMotion.of(context, AppMotion.sheet),
+        reverseDuration: AppMotion.of(context, AppMotion.normal),
+        curve: AppMotion.easeDrawer,
+        reverseCurve: AppMotion.easeOut.flipped,
+      ),
       builder: (context) => Padding(
         // Keep the form above the on-screen keyboard.
         padding: EdgeInsets.only(

@@ -2,8 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_motion.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/priority_colors.dart';
 import '../../../app/theme/status_colors.dart';
+import '../../../core/domain/priority.dart';
 import '../../../core/domain/task_status.dart';
 import '../../../core/widgets/priority_chip.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -117,7 +120,8 @@ class _BoardColumn extends ConsumerWidget {
       builder: (context, candidates, _) {
         final hovering = candidates.isNotEmpty;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: AppMotion.of(context, AppMotion.fast),
+          curve: AppMotion.easeOut,
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             color: hovering
@@ -295,83 +299,89 @@ class BoardCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final assignee = members[task.assigneeId];
+    final urgent =
+        !task.isComplete &&
+        (task.priority == Priority.immediate || task.priority == Priority.high);
+    final stripeColor = urgent
+        ? theme.extension<PriorityColors>()!.of(task.priority)
+        : null;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: canEdit
-            ? () => showTaskForm(context, task: task, members: members)
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.xs,
-            0,
-            AppSpacing.sm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      task.title,
-                      style: theme.textTheme.titleSmall,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  _CardMenu(
-                    task: task,
-                    canMove: canMove,
-                    canDelete: canEdit,
-                    onComments: () => showTaskActivity(
-                      context,
-                      task: task,
-                      members: members,
-                      canModerate: canEdit,
-                    ),
-                    onDelete: () => _delete(context, ref),
-                  ),
-                ],
-              ),
-              if (task.labels.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    right: AppSpacing.md,
-                    bottom: AppSpacing.sm,
-                  ),
-                  child: TaskLabels(task.labels),
-                ),
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
-                child: Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: stripeColor == null
+              ? null
+              : Border(left: BorderSide(color: stripeColor, width: 4)),
+        ),
+        child: InkWell(
+          onTap: canEdit
+              ? () => showTaskForm(context, task: task, members: members)
+              : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              0,
+              AppSpacing.sm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    PriorityChip(task.priority),
-                    if (task.dueDate != null)
-                      DueDateLabel(task, today: DateTime.now()),
-                    if (task.repeats) RepeatLabel(task),
-                    if (task.checklist.isNotEmpty) ChecklistProgress(task),
-                    if (assignee != null)
-                      Semantics(
-                        label: 'Assigned to $assignee',
-                        excludeSemantics: true,
-                        child: Text(
-                          assignee,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                    Expanded(
+                      child: Text(
+                        task.title,
+                        style: theme.textTheme.titleSmall,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                    ),
+                    _CardMenu(
+                      task: task,
+                      canMove: canMove,
+                      canDelete: canEdit,
+                      onComments: () => showTaskActivity(
+                        context,
+                        task: task,
+                        members: members,
+                        canModerate: canEdit,
+                      ),
+                      onDelete: () => _delete(context, ref),
+                    ),
                   ],
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.md),
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      PriorityChip(task.priority),
+                      if (task.dueDate != null)
+                        DueDateLabel(task, today: DateTime.now()),
+                      if (task.repeats) RepeatLabel(task),
+                      if (task.checklist.isNotEmpty) ChecklistProgress(task),
+                      for (final label in task.labels) InlineLabel(label),
+                      if (assignee != null)
+                        Semantics(
+                          label: 'Assigned to $assignee',
+                          excludeSemantics: true,
+                          child: Text(
+                            assignee,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

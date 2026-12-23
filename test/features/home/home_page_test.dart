@@ -327,7 +327,7 @@ void main() {
     });
   }
 
-  testWidgets('on wide screens, up next and projects sit side by side', (
+  testWidgets('on wide screens, up next sits beside the right studio margin', (
     tester,
   ) async {
     await seedProject('p1', name: 'Launch');
@@ -335,8 +335,14 @@ void main() {
     await pumpHome(tester, size: const Size(1400, 900));
 
     expect(
+      tester.getTopLeft(find.text('Up next')).dx,
+      lessThan(tester.getTopLeft(find.text('Recent projects')).dx),
+    );
+    expect(
       tester.getTopLeft(find.text('Up next')).dy,
-      tester.getTopLeft(find.text('Recent projects')).dy,
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.text('Done in the last 7 days')).dy,
+      ),
     );
   });
 }

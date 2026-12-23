@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/priority_colors.dart';
 import '../../../core/domain/task_status.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/priority_chip.dart';
@@ -85,10 +86,13 @@ class HomePage extends ConsumerWidget {
 
     final upNext = _UpNext(tasks: tasks, uid: user?.uid ?? '');
     final recent = _RecentProjects(projects: projects);
+    final stats = _Stats(tasks: tasks, projects: projects);
+    final progress = ProgressCard(tasks: tasks);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 900;
+        final colors = Theme.of(context).colorScheme;
         return Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -101,19 +105,42 @@ class HomePage extends ConsumerWidget {
                   null => 'Hi there',
                 }, style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: AppSpacing.md),
-                _Stats(tasks: tasks, projects: projects),
-                ProgressCard(tasks: tasks),
-                const SizedBox(height: AppSpacing.lg),
                 if (wide)
+                  // Studio Pinboard: active tasks start at the top left, while
+                  // progress, counts and recent projects live in a quiet
+                  // right-hand studio margin.
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: upNext),
+                      Expanded(flex: 3, child: upNext),
                       const SizedBox(width: AppSpacing.lg),
-                      Expanded(child: recent),
+                      SizedBox(
+                        width: 340,
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerLow,
+                            borderRadius: AppRadius.mdAll,
+                            border: Border.all(color: colors.outlineVariant),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              progress,
+                              const SizedBox(height: AppSpacing.sm),
+                              stats,
+                              const SizedBox(height: AppSpacing.md),
+                              recent,
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   )
                 else ...[
+                  stats,
+                  progress,
+                  const SizedBox(height: AppSpacing.lg),
                   upNext,
                   const SizedBox(height: AppSpacing.lg),
                   recent,
@@ -367,18 +394,30 @@ class _ProjectTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final members = project.memberIds.length;
+    final tabColor = Theme.of(context)
+        .extension<PriorityColors>()!
+        .of(project.priority);
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        onTap: () => context.go(Routes.project(project.id)),
-        leading: Icon(StatusChip.iconFor(project.status)),
-        title: Text(project.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          members == 1
-              ? project.status.label
-              : '${project.status.label} · $members members',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: tabColor, width: 4)),
         ),
-        trailing: PriorityChip(project.priority),
+        child: ListTile(
+          onTap: () => context.go(Routes.project(project.id)),
+          leading: Icon(StatusChip.iconFor(project.status)),
+          title: Text(
+            project.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            members == 1
+                ? project.status.label
+                : '${project.status.label} · $members members',
+          ),
+          trailing: PriorityChip(project.priority),
+        ),
       ),
     );
   }
