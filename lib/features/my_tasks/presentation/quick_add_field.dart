@@ -55,20 +55,32 @@ class _QuickAddFieldState extends ConsumerState<QuickAddField> {
     knownLabels: widget.knownLabels,
   );
 
+  static const _maxTitleLength = 200;
+
   Future<void> _add() async {
     final typed = _controller.text;
     final parsed = _parse(typed);
     if (parsed.title.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (parsed.title.length > _maxTitleLength) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Keep the title under $_maxTitleLength characters.'),
+        ),
+      );
+      return;
+    }
+    final uid = ref.read(authRepositoryProvider).currentUser?.uid;
+    if (uid == null) return;
     // Emptied straight away, ready for the next one, and put back if the
     // task couldn't be added.
     _controller.clear();
     _focus.requestFocus();
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref
           .read(taskRepositoryProvider)
           .createTask(
-            ownerId: ref.read(authRepositoryProvider).currentUser!.uid,
+            ownerId: uid,
             title: parsed.title,
             priority: parsed.priority ?? Priority.medium,
             dueDate: parsed.dueDate ?? widget.defaultDueDate,
@@ -76,9 +88,11 @@ class _QuickAddFieldState extends ConsumerState<QuickAddField> {
           );
     } on FirebaseException {
       if (mounted && _controller.text.isEmpty) _controller.text = typed;
-      messenger.showSnackBar(
-        const SnackBar(content: Text("Couldn't add the task. Try again.")),
-      );
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text("Couldn't add the task. Try again.")),
+        );
+      }
     }
   }
 
@@ -91,7 +105,7 @@ class _QuickAddFieldState extends ConsumerState<QuickAddField> {
       dueDate: parsed.dueDate ?? widget.defaultDueDate,
       labels: parsed.labels,
     );
-    if (saved) _controller.clear();
+    if (mounted && saved) _controller.clear();
   }
 
   @override

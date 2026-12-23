@@ -78,7 +78,7 @@ QuickAdd parseQuickAdd(
       priority = p;
       parts.add((start, end, QuickAddPart.priority));
     } else if (RegExp(r'^#([\p{L}\p{N}_-]+)$', unicode: true).firstMatch(word)
-        case final match?) {
+        case final match? when match.group(1)!.length <= maxLabelLength) {
       final name = match.group(1)!;
       final known = [...knownLabels, ...labels];
       final label =
