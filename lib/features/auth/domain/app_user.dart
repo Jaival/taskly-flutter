@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// The signed-in user, independent of the auth provider.
 @immutable
@@ -34,8 +34,12 @@ class AppUser {
     final source = (displayName?.trim().isNotEmpty ?? false)
         ? displayName!.trim()
         : (email ?? '?');
-    final parts = source.split(RegExp(r'[\s@._-]+')).where((p) => p.isNotEmpty);
-    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+    final parts = source
+        .split(RegExp(r'[\s@._-]+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((p) => p.characters.first.toUpperCase()).join();
   }
 
   @override

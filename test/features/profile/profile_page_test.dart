@@ -297,6 +297,13 @@ void main() {
       expect((await storedProfile('u1'))?['displayName'], 'Original');
     });
   });
+
+  group('AppUser.initials', () {
+    test('handles emoji and empty names without splitting surrogates', () {
+      expect(const AppUser(uid: 'u1', displayName: '🦊 Fox').initials, '🦊F');
+      expect(const AppUser(uid: 'u2', displayName: '   ').initials, '?');
+    });
+  });
 }
 
 class _SlowChangePasswordAuth extends FakeAuthRepository {

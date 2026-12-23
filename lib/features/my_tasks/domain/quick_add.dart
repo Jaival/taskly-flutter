@@ -217,10 +217,14 @@ const _months = {
     _ => (null, null),
   };
   if (month != null && day != null) {
-    var date = DateTime(today.year, month, day);
-    // Not a real day (Feb 30): not a date after all.
-    if (date.month != month) return null;
-    if (date.isBefore(today)) date = DateTime(today.year + 1, month, day);
+    var year = today.year;
+    var date = DateTime(year, month, day);
+    // Not a real day in any year (e.g. Feb 30, Apr 31): not a date after all.
+    if (date.month != month && !(month == 2 && day == 29)) return null;
+    while (date.month != month || date.isBefore(today)) {
+      year++;
+      date = DateTime(year, month, day);
+    }
     return (date, 2);
   }
   return null;

@@ -89,6 +89,17 @@ void main() {
       expect(parsed.title, 'Party feb 30');
     });
 
+    test('feb 29 advances to the next leap year instead of March 1', () {
+      // From a non-leap year.
+      expect(parse('Leap feb 29').dueDate, DateTime(2028, 2, 29));
+      // From after Feb 29 in a leap year.
+      final afterLeap = parseQuickAdd(
+        'Leap feb 29',
+        today: DateTime(2024, 3, 1),
+      );
+      expect(afterLeap.dueDate, DateTime(2028, 2, 29));
+    });
+
     test('"in" without a count is just a word', () {
       expect(parse('Check in with Bob').title, 'Check in with Bob');
     });

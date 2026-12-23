@@ -41,7 +41,13 @@ class AuthRepository {
     );
     final user = credential.user!;
     await user.updateDisplayName(displayName.trim());
-    await user.sendEmailVerification();
+    // Best-effort: a transient email error must not block profile creation
+    // after the account already exists. Users can resend from the banner.
+    try {
+      await user.sendEmailVerification();
+    } on Object catch (error) {
+      debugPrint('Failed to send verification email during sign-up: $error');
+    }
     // The display name isn't on `user` until it's reloaded.
     return AppUser(
       uid: user.uid,

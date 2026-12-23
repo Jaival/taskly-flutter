@@ -63,9 +63,13 @@ class ProjectMembers extends ConsumerWidget {
   /// The signed-in user.
   final String uid;
 
+  /// Matches the 50-member cap enforced in `firestore.rules`.
+  static const _maxMembers = 50;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isOwner = project.isOwner(uid);
+    final atLimit = project.memberIds.length >= _maxMembers;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -78,15 +82,24 @@ class ProjectMembers extends ConsumerWidget {
               ),
             ),
             if (isOwner)
-              TextButton.icon(
-                onPressed: () => showInviteForm(
-                  context,
-                  projectId: project.id,
-                  projectName: project.name,
-                  memberEmails: {for (final member in members) ?member.email},
+              Tooltip(
+                message: atLimit
+                    ? 'Projects can have at most $_maxMembers members.'
+                    : '',
+                child: TextButton.icon(
+                  onPressed: atLimit
+                      ? null
+                      : () => showInviteForm(
+                          context,
+                          projectId: project.id,
+                          projectName: project.name,
+                          memberEmails: {
+                            for (final member in members) ?member.email,
+                          },
+                        ),
+                  icon: const Icon(Icons.person_add_alt_outlined),
+                  label: const Text('Invite'),
                 ),
-                icon: const Icon(Icons.person_add_alt_outlined),
-                label: const Text('Invite'),
               ),
           ],
         ),

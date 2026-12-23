@@ -322,6 +322,7 @@ class _TasksCard extends ConsumerWidget {
               label: const Text('Default sort'),
               helperText: 'For the list. The calendar is always by date.',
               expandedInsets: EdgeInsets.zero,
+              requestFocusOnTap: false,
               initialSelection: defaults.sort,
               // Rebuilt with the saved one once it has been read.
               key: ValueKey(defaults.sort),
