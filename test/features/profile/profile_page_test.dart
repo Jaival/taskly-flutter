@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +9,7 @@ import 'package:taskly/features/auth/domain/app_user.dart';
 import 'package:taskly/features/auth/presentation/login_page.dart';
 import 'package:taskly/features/profile/data/user_profile_repository.dart';
 import 'package:taskly/features/profile/domain/user_profile.dart';
+import 'package:taskly/features/profile/presentation/profile_page.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/pump_app.dart';
@@ -191,6 +194,46 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('cannot be cancelled or pop ProfilePage while in flight', (
+      tester,
+    ) async {
+      final completer = Completer<void>();
+      final auth = _SlowChangePasswordAuth(completer, currentUser: testUser);
+      await pumpApp(tester, auth: auth, location: Routes.profile);
+      await tester.tap(find.text('Change password'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Current password'),
+        FakeAuthRepository.defaultPassword,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'New password'),
+        'a-better-password',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Change password'));
+      await tester.pump();
+
+      // Cancel is disabled and barrier tap cannot dismiss while busy.
+      final cancel = tester.widget<TextButton>(
+        find.widgetWithText(TextButton, 'Cancel'),
+      );
+      expect(cancel.onPressed, isNull);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump();
+      expect(find.byType(AlertDialog), findsOneWidget);
+
+      // Even if the dialog route is forcibly popped mid-request, completing the
+      // request does not pop ProfilePage underneath.
+      Navigator.of(tester.element(find.byType(AlertDialog))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+
+      completer.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
   });
 
   testWidgets('unverified emails are labelled', (tester) async {
@@ -254,4 +297,16 @@ void main() {
       expect((await storedProfile('u1'))?['displayName'], 'Original');
     });
   });
+}
+
+class _SlowChangePasswordAuth extends FakeAuthRepository {
+  _SlowChangePasswordAuth(this._completer, {super.currentUser});
+
+  final Completer<void> _completer;
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _completer.future;
 }

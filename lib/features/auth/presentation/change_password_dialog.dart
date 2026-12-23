@@ -54,8 +54,10 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
     });
     try {
       await action();
-      navigator.pop();
-      messenger.showSnackBar(SnackBar(content: Text(done)));
+      if (mounted) navigator.pop();
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(done)));
+      }
     } on AuthFailure catch (failure) {
       if (mounted) setState(() => _error = failure.message);
     } finally {
@@ -87,52 +89,55 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Change password'),
-      scrollable: true,
-      content: Form(
-        key: _formKey,
-        child: AutofillGroup(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PasswordField(controller: _current, label: 'Current password'),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(
-                  onPressed: _busy ? null : _sendResetLink,
-                  child: const Text('Forgot it? Email me a reset link'),
+    return PopScope(
+      canPop: !_busy,
+      child: AlertDialog(
+        title: const Text('Change password'),
+        scrollable: true,
+        content: Form(
+          key: _formKey,
+          child: AutofillGroup(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PasswordField(controller: _current, label: 'Current password'),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: _busy ? null : _sendResetLink,
+                    child: const Text('Forgot it? Email me a reset link'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              PasswordField(
-                controller: _new,
-                label: 'New password',
-                helperText:
-                    'At least ${Validators.minPasswordLength} characters',
-                isNewPassword: true,
-                onSubmitted: _change,
-              ),
-              if (_error case final error?) ...[
-                const SizedBox(height: AppSpacing.md),
-                FormError(error),
+                const SizedBox(height: AppSpacing.sm),
+                PasswordField(
+                  controller: _new,
+                  label: 'New password',
+                  helperText:
+                      'At least ${Validators.minPasswordLength} characters',
+                  isNewPassword: true,
+                  onSubmitted: _change,
+                ),
+                if (_error case final error?) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  FormError(error),
+                ],
               ],
-            ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ProgressButton(
+            label: 'Change password',
+            busy: _busy,
+            onPressed: _change,
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        ProgressButton(
-          label: 'Change password',
-          busy: _busy,
-          onPressed: _change,
-        ),
-      ],
     );
   }
 }
