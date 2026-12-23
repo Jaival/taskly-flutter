@@ -158,21 +158,32 @@ void main() {
     });
 
     for (final scale in [1.0, 2.0]) {
-      testWidgets('fits a full card with text at ${scale}x', (tester) async {
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await seedProject('a', name: 'A long project name ' * 4);
-        await firestore.doc('projects/a').update({
-          'description': 'A description that runs over two lines. ' * 4,
-        });
-        await seedTasks('a', ['complete', 'notStarted']);
+      for (final size in [
+        const Size(360, 800),
+        const Size(600, 900),
+        const Size(1400, 900),
+      ]) {
+        testWidgets(
+          'fits a full card with text at ${scale}x (${size.width}px)',
+          (tester) async {
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            await seedProject('a', name: 'A long project name ' * 4);
+            await firestore.doc('projects/a').update({
+              'priority': 'immediate',
+              'description': 'A description that runs over two lines. ' * 4,
+            });
+            await seedTasks('a', ['complete', 'notStarted']);
 
-        // Two columns, so the card is at its narrowest.
-        await pumpProjects(tester, size: const Size(600, 900));
+            await pumpProjects(tester, size: size);
 
-        expect(find.text('1/2'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
+            expect(find.text('1/2'), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
     }
   });
 

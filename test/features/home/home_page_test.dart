@@ -355,4 +355,26 @@ void main() {
       ),
     );
   });
+
+  testWidgets('lays out cleanly on wide screens at 200% text scale', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await seedProject('p1', name: 'A project with a rather long name');
+    await seedTask('a', title: 'A task with a rather long title too');
+    await seedTask('late', title: 'Late', dueInDays: -1, order: 2);
+    for (var day = 0; day < 7; day++) {
+      await seedTask(
+        'done$day',
+        title: 'Done $day',
+        status: 'complete',
+        doneDaysAgo: day,
+        order: 3 + day.toDouble(),
+      );
+    }
+    await pumpHome(tester, size: const Size(1400, 900));
+
+    expect(tester.takeException(), isNull);
+  });
 }

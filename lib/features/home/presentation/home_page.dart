@@ -7,7 +7,6 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/priority_colors.dart';
 import '../../../core/domain/task_status.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/priority_chip.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/undo_delete.dart';
@@ -115,7 +114,7 @@ class HomePage extends ConsumerWidget {
                       Expanded(flex: 3, child: upNext),
                       const SizedBox(width: AppSpacing.lg),
                       SizedBox(
-                        width: 340,
+                        width: constraints.maxWidth >= 1040 ? 360 : 340,
                         child: Container(
                           padding: const EdgeInsets.all(AppSpacing.md),
                           decoration: BoxDecoration(
@@ -197,20 +196,23 @@ class _Stats extends ConsumerWidget {
             for (var start = 0; start < stats.length; start += perRow)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    for (final (i, stat)
-                        in stats.skip(start).take(perRow).indexed) ...[
-                      if (i > 0) const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: _StatCard(
-                          label: stat.label,
-                          count: stat.count,
-                          onTap: stat.onTap,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, stat)
+                          in stats.skip(start).take(perRow).indexed) ...[
+                        if (i > 0) const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: _StatCard(
+                            label: stat.label,
+                            count: stat.count,
+                            onTap: stat.onTap,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
           ],
@@ -260,7 +262,7 @@ class _StatCard extends StatelessWidget {
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -286,11 +288,12 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.sm,
       children: [
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ),
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
         TextButton(onPressed: onPressed, child: Text(linkLabel)),
       ],
     );
@@ -405,7 +408,10 @@ class _ProjectTile extends StatelessWidget {
         ),
         child: ListTile(
           onTap: () => context.go(Routes.project(project.id)),
-          leading: Icon(StatusChip.iconFor(project.status)),
+          leading: Semantics(
+            label: '${project.priority.label} priority',
+            child: Icon(StatusChip.iconFor(project.status)),
+          ),
           title: Text(
             project.name,
             maxLines: 1,
@@ -415,8 +421,9 @@ class _ProjectTile extends StatelessWidget {
             members == 1
                 ? project.status.label
                 : '${project.status.label} · $members members',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          trailing: PriorityChip(project.priority),
         ),
       ),
     );

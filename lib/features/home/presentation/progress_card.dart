@@ -226,47 +226,54 @@ class _WeekChart extends StatelessWidget {
                 if (count > 0) '$count ${nameOf(index)}',
             ].join(', '),
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (final (index, count) in doneByDay.indexed)
-            SizedBox(
-              width: dayWidth,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (count > 0) Text('$count', style: labelStyle, maxLines: 1),
-                  const SizedBox(height: 2),
-                  Container(
-                    width: 16,
-                    // A stub for an empty day, so the week still reads as
-                    // seven days.
-                    height: count == 0
-                        ? 4
-                        : math.max(8, _barHeight * count / most),
-                    decoration: BoxDecoration(
-                      color: count == 0
-                          ? theme.colorScheme.outlineVariant
-                          : theme.colorScheme.primary,
-                      borderRadius: const BorderRadius.all(Radius.circular(4)),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (index, count) in doneByDay.indexed)
+              SizedBox(
+                width: dayWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (count > 0)
+                      Text('$count', style: labelStyle, maxLines: 1),
+                    const SizedBox(height: 2),
+                    Container(
+                      width: 16,
+                      // A stub for an empty day, so the week still reads as
+                      // seven days.
+                      height: count == 0
+                          ? 4
+                          : math.max(8, _barHeight * count / most),
+                      decoration: BoxDecoration(
+                        color: count == 0
+                            ? theme.colorScheme.outlineVariant
+                            : theme.colorScheme.primary,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(4),
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    localizations.narrowWeekdays[dayAt(index).weekday % 7],
-                    maxLines: 1,
-                    style: index == doneByDay.length - 1
-                        ? labelStyle?.copyWith(
-                            color: theme.colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          )
-                        : labelStyle,
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      localizations.narrowWeekdays[dayAt(index).weekday % 7],
+                      maxLines: 1,
+                      style: index == doneByDay.length - 1
+                          ? labelStyle?.copyWith(
+                              color: theme.colorScheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                            )
+                          : labelStyle,
+                    ),
+                  ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

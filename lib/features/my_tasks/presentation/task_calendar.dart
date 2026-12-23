@@ -262,45 +262,51 @@ class _Day extends StatelessWidget {
           child: InkWell(
             customBorder: shape,
             onTap: onTap,
-            child: SizedBox(
-              height: 52,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${day.day}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: foreground,
-                      fontWeight: isToday ? FontWeight.w700 : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${day.day}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: foreground,
+                        fontWeight: isToday ? FontWeight.w700 : null,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  SizedBox(
-                    height: 8,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: 3,
-                      children: [
-                        for (final item in due.take(_maxDots))
-                          _Dot(
-                            color: item.task.isComplete
-                                ? colors.outlineVariant
-                                : item.task.isOverdue(today)
-                                ? colors.error
-                                : colors.primary,
-                          ),
-                        if (due.length > _maxDots)
-                          Text(
-                            '+',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: foreground,
-                              height: 0.8,
-                            ),
-                          ),
-                      ],
+                    const SizedBox(height: AppSpacing.xs),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 8),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 3,
+                          children: [
+                            for (final item in due.take(_maxDots))
+                              _Dot(
+                                color: item.task.isComplete
+                                    ? colors.outlineVariant
+                                    : item.task.isOverdue(today)
+                                    ? colors.error
+                                    : colors.primary,
+                              ),
+                            if (due.length > _maxDots)
+                              Text(
+                                '+',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: foreground,
+                                  height: 0.8,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -78,10 +78,10 @@ class TasksPage extends ConsumerWidget {
                         },
                       ),
                     ),
-                    if (wide) ...[
+                    if (wide && value.isNotEmpty) ...[
                       const SizedBox(width: AppSpacing.sm),
-                      SizedBox(
-                        height: 52,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 52),
                         child: FilledButton.tonalIcon(
                           onPressed: openNewTask,
                           icon: const Icon(Icons.add),

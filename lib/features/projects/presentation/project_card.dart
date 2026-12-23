@@ -55,8 +55,12 @@ class ProjectCard extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    PriorityChip(project.priority),
-                    const Spacer(),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: PriorityChip(project.priority),
+                      ),
+                    ),
                     ProjectActionsMenu(project: project, uid: uid),
                   ],
                 ),
