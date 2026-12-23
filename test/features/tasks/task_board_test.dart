@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskly/features/projects/presentation/projects_page.dart';
@@ -177,6 +178,25 @@ void main() {
     await tester.drag(find.byType(TaskBoard), const Offset(-600, 0));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(complete).dx, lessThan(400));
+  });
+
+  testWidgets('on 1280px desktop all 3 columns fit without horizontal scroll', (
+    tester,
+  ) async {
+    await seedProject();
+    await seedTask('a', title: 'Todo');
+    await seedTask('b', title: 'Doing', status: 'inProgress');
+    await seedTask('c', title: 'Done', status: 'complete');
+    await openBoard(tester, size: const Size(1280, 800));
+
+    expect(
+      find.descendant(
+        of: find.byType(TaskBoard),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    expect(tester.getTopRight(find.text('Complete · 1')).dx, lessThan(1280));
   });
 
   testWidgets('the board stays chosen for the next project', (tester) async {

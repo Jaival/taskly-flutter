@@ -130,6 +130,15 @@ void main() {
       );
       expect(writes, 1);
 
+      // Seed an invite so deleteProjectInvites has a batch to commit.
+      await InviteRepository(db).sendInvite(
+        projectId: id,
+        projectName: 'Launch',
+        email: 'bob@example.com',
+        role: ProjectRole.viewer,
+        invitedBy: 'alice',
+      );
+
       final project = (await repository.watchProject(id).first)!;
       await repository.deleteProject(project);
       // The invites, then the project.

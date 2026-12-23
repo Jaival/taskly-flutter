@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_motion.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/priority_colors.dart';
 import '../../../core/domain/priority.dart';
@@ -18,8 +19,7 @@ import 'checklist_progress.dart';
 import 'due_date_label.dart';
 import 'label_chip.dart';
 import 'repeat_label.dart';
-import 'task_activity_sheet.dart';
-import 'task_form.dart';
+import 'task_detail_sheet.dart';
 
 /// The [pendingDeletionsProvider] key for [task].
 String taskDeletionKey(Task task) => switch (task.projectId) {
@@ -98,9 +98,7 @@ class TaskCard extends ConsumerWidget {
     final colors = theme.colorScheme;
     final priorityColors = theme.extension<PriorityColors>()!;
     final done = task.isComplete;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
+    final duration = AppMotion.of(context, AppMotion.fast);
     // Low priority keeps the plain box: only the others call for attention.
     final priorityColor = task.priority == Priority.low
         ? null
@@ -126,7 +124,10 @@ class TaskCard extends ConsumerWidget {
                   : WidgetStateProperty.resolveWith(
                       (states) => states.contains(WidgetState.selected)
                           ? colors.primary
-                          : priorityColors.tint(task.priority, colors.surface),
+                          : priorityColors.tint(
+                              task.priority,
+                              theme.cardTheme.color ?? colors.surface,
+                            ),
                     ),
               onChanged: canChangeStatus
                   ? (value) => _setComplete(context, ref, value ?? false)
@@ -143,7 +144,7 @@ class TaskCard extends ConsumerWidget {
                   // than jumping.
                   AnimatedDefaultTextStyle(
                     duration: duration,
-                    curve: Curves.easeOut,
+                    curve: AppMotion.easeOut,
                     style: theme.textTheme.bodyLarge!.copyWith(
                       fontWeight: FontWeight.w500,
                       color: done ? colors.onSurfaceVariant : colors.onSurface,
@@ -180,12 +181,18 @@ class TaskCard extends ConsumerWidget {
           _TaskMenu(
             task: task,
             canEdit: canEdit,
-            onEdit: () => showTaskForm(context, task: task, members: members),
-            onComments: () => showTaskActivity(
+            onEdit: () => showTaskDetail(
               context,
               task: task,
               members: members,
-              canModerate: canEdit,
+              canEdit: canEdit,
+            ),
+            onComments: () => showTaskDetail(
+              context,
+              task: task,
+              members: members,
+              canEdit: canEdit,
+              initialTab: TaskDetailTab.activity,
             ),
             onDelete: () => _delete(context, ref),
           ),
@@ -193,13 +200,30 @@ class TaskCard extends ConsumerWidget {
       ),
     );
 
+    final stripeColor =
+        !done &&
+            (task.priority == Priority.immediate ||
+                task.priority == Priority.high)
+        ? priorityColors.of(task.priority)
+        : null;
+
     final card = Card(
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: canEdit
-            ? () => showTaskForm(context, task: task, members: members)
-            : null,
-        child: row,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: stripeColor == null
+              ? null
+              : Border(left: BorderSide(color: stripeColor, width: 3)),
+        ),
+        child: InkWell(
+          onTap: () => showTaskDetail(
+            context,
+            task: task,
+            members: members,
+            canEdit: canEdit,
+          ),
+          child: row,
+        ),
       ),
     );
 

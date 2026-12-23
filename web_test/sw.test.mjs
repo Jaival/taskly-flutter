@@ -78,7 +78,15 @@ async function start(files = version1) {
     registration: { scope },
     addEventListener: (type, listener) => (listeners[type] = listener),
     skipWaiting: async () => {},
-    clients: { claim: async () => {}, matchAll: async () => world.pages },
+    clients: {
+      claim: async () => {},
+      // Real browsers return fresh Client wrappers with matching ids.
+      matchAll: async () =>
+        world.pages.map((page) => ({
+          id: page.id,
+          postMessage: page.postMessage,
+        })),
+    },
   };
   const fetch = async (request) => {
     const url = typeof request === 'string' ? request : request.url;
@@ -107,7 +115,7 @@ async function start(files = version1) {
 
   /// A new tab, which collects the messages the worker sends it.
   world.openPage = () => {
-    const page = { messages: [] };
+    const page = { id: `client-${world.pages.length + 1}`, messages: [] };
     page.postMessage = (message) => page.messages.push(message);
     world.pages.push(page);
     return page;
@@ -234,9 +242,14 @@ test('applying switches to the new version and reloads the page that asked', asy
 
   await world.send(page, { type: 'apply' });
 
-  assert.deepEqual(page.messages.at(-1), { type: 'reload' });
-  // Another tab may have something half-written in it.
+  assert.deepEqual(page.messages, [
+    { type: 'update', ready: true },
+    { type: 'reload' },
+  ]);
+  // Another tab may have something half-written in it, so it isn't reloaded,
+  // but its stale update banner is cleared.
   assert.equal(other.messages.some((message) => message.type === 'reload'), false);
+  assert.deepEqual(other.messages.at(-1), { type: 'update', ready: false });
   assert.equal(await world.open('./'), '<html>two</html>');
   assert.equal(await world.get(at('main.dart.js')), 'main two');
   // What the old version had collected went with it.

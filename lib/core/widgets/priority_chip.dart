@@ -24,7 +24,10 @@ class PriorityChip extends StatelessWidget {
           vertical: AppSpacing.xs / 2,
         ),
         decoration: BoxDecoration(
-          color: colors.tint(priority, theme.colorScheme.surface),
+          color: colors.tint(
+            priority,
+            theme.cardTheme.color ?? theme.colorScheme.surface,
+          ),
           borderRadius: AppRadius.xsAll,
         ),
         child: Row(

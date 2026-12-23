@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
@@ -11,6 +13,14 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [
+      'DM Sans',
+    ], await rootBundle.loadString('assets/fonts/DMSans-OFL.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      'Space Grotesk',
+    ], await rootBundle.loadString('assets/fonts/SpaceGrotesk-OFL.txt'));
+  });
   // Clean web URLs (/projects instead of /#/projects).
   usePathUrlStrategy();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

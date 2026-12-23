@@ -48,9 +48,11 @@ void main() {
     await tester.tapVisible(
       find.widgetWithText(FilledButton, 'Create account'),
     );
-    await tester.pumpUntilFound(find.text('Hi, Grace'));
+    await tester.pumpUntilFound(find.text('Welcome to Taskly'));
 
-    await tester.tap(find.text('Projects').last);
+    // On wide screens the sidebar also has a non-clickable "Projects" section
+    // header below the nav items, so tap the first match (the nav item).
+    await tester.tap(find.text('Projects').first);
     await tester.pumpUntilFound(find.text('New project'));
     await tester.tap(find.text('New project'));
     await tester.pumpUntilFound(find.text('Create project'));

@@ -292,10 +292,14 @@ class _Sidebar extends ConsumerWidget {
                   children: [
                     const TasklyLogo(),
                     const SizedBox(width: AppSpacing.md - 4),
-                    Text(
-                      'Taskly',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Text(
+                        'Taskly',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],

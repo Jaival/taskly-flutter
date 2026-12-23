@@ -70,7 +70,7 @@ Three consequences of this design:
 | **connectivity_plus** | Tells the app whether the device has a network. | For the "You're offline" banner, and to stop forms waiting for a server that can't be reached. | Pinging a server, `internet_connection_checker` |
 | **web** | Dart's typed access to browser APIs. | Only `core/data/web_app_browser.dart` uses it, to talk to the service worker and to hear the browser's offer to install the app. | `dart:html` (removed from Flutter web), hand-written JavaScript |
 | **share_plus** | Opens the phone's share sheet. | To hand an exported file to the user on Android and iOS, where an app can't just "download" one. In a browser the app downloads the file itself (`core/data/file_export_browser.dart`). | `file_saver`, `path_provider` plus a file picker |
-| **google_fonts** | Loads Google Fonts at runtime. | Keeps Montserrat from v1 without bundling font files. | Bundled font assets |
+| **Bundled fonts** | Local SIL OFL `.ttf` files (`Space Grotesk` + `DM Sans`) in `assets/fonts/`. | Offline-ready Studio Pinboard typography with zero runtime font fetches or flash. | `google_fonts` |
 | **flutter_lints** | Recommended static analysis rules. | Catches bugs and style issues before they run. | very_good_analysis |
 | **GitHub Actions** | CI/CD: runs scripts on GitHub's machines when you push. | Free for public repos, lives next to the code. | GitLab CI, Codemagic |
 | **GitHub Pages** | Free static website hosting. | Zero cost, same place as the repo. | Firebase Hosting (Phase 5), Netlify |

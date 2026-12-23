@@ -179,10 +179,7 @@ class _PaletteTile extends StatelessWidget {
     );
 
     return Semantics(
-      button: true,
-      selected: selected,
-      label: '${palette.label} theme',
-      excludeSemantics: true,
+      container: true,
       child: Material(
         color: Colors.transparent,
         shape: RoundedRectangleBorder(
@@ -194,71 +191,81 @@ class _PaletteTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The preview is drawn in the palette's own colours.
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: t.background,
-                    borderRadius: AppRadius.smAll,
-                    border: Border.all(color: t.border),
+          child: Semantics(
+            button: true,
+            selected: selected,
+            label: '${palette.label} theme',
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The preview is drawn in the palette's own colours.
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: t.background,
+                      borderRadius: AppRadius.smAll,
+                      border: Border.all(color: t.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: t.primary,
+                                borderRadius: const BorderRadius.all(
+                                  Radius.circular(3),
+                                ),
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              width: 28,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: t.primary,
+                                borderRadius: const BorderRadius.all(
+                                  Radius.circular(4),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        task(t.urgent, 48),
+                        const SizedBox(height: AppSpacing.xs + 2),
+                        task(t.high, 36),
+                        const SizedBox(height: AppSpacing.xs + 2),
+                        task(t.medium, 42),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: t.primary,
-                              borderRadius: const BorderRadius.all(
-                                Radius.circular(3),
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            width: 28,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: t.primary,
-                              borderRadius: const BorderRadius.all(
-                                Radius.circular(4),
-                              ),
-                            ),
-                          ),
-                        ],
+                      Expanded(
+                        child: Text(
+                          palette.label,
+                          style: theme.textTheme.labelLarge,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      task(t.urgent, 48),
-                      const SizedBox(height: AppSpacing.xs + 2),
-                      task(t.high, 36),
-                      const SizedBox(height: AppSpacing.xs + 2),
-                      task(t.medium, 42),
+                      if (selected)
+                        Icon(
+                          Icons.check_circle,
+                          size: 18,
+                          color: colors.primary,
+                        ),
                     ],
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        palette.label,
-                        style: theme.textTheme.labelLarge,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (selected)
-                      Icon(Icons.check_circle, size: 18, color: colors.primary),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -315,6 +322,7 @@ class _TasksCard extends ConsumerWidget {
               label: const Text('Default sort'),
               helperText: 'For the list. The calendar is always by date.',
               expandedInsets: EdgeInsets.zero,
+              requestFocusOnTap: false,
               initialSelection: defaults.sort,
               // Rebuilt with the saved one once it has been read.
               key: ValueKey(defaults.sort),

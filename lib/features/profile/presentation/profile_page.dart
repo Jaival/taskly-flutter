@@ -112,6 +112,7 @@ class _NameCardState extends ConsumerState<_NameCard> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.user.displayName ?? '');
   bool _saving = false;
+  bool _profilePending = false;
   String? _error;
 
   @override
@@ -132,23 +133,25 @@ class _NameCardState extends ConsumerState<_NameCard> {
   Future<void> _save() async {
     if (_saving || !_formKey.currentState!.validate()) return;
     final name = _name.text.trim();
+    final uid = widget.user.uid;
+    final email = widget.user.email ?? '';
+    final auth = ref.read(authRepositoryProvider);
+    final profiles = ref.read(userProfileRepositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
-      // The profile is what teammates see; the auth account drives the
-      // avatar in the app bar. Keep both in step.
-      await ref
-          .read(userProfileRepositoryProvider)
-          .saveDisplayName(
-            uid: widget.user.uid,
-            email: widget.user.email ?? '',
-            displayName: name,
-          );
-      await ref.read(authRepositoryProvider).updateDisplayName(name);
-      messenger.showSnackBar(const SnackBar(content: Text('Name updated.')));
+      // Update Auth first so an offline failure aborts before diverging
+      // Firestore from Auth.
+      await auth.updateDisplayName(name);
+      if (mounted) setState(() => _profilePending = true);
+      await profiles.saveDisplayName(uid: uid, email: email, displayName: name);
+      if (mounted) setState(() => _profilePending = false);
+      if (messenger.mounted) {
+        messenger.showSnackBar(const SnackBar(content: Text('Name updated.')));
+      }
     } on AuthFailure catch (failure) {
       if (mounted) setState(() => _error = failure.message);
     } on FirebaseException {
@@ -196,7 +199,7 @@ class _NameCardState extends ConsumerState<_NameCard> {
                 child: ProgressButton(
                   label: 'Save',
                   busy: _saving,
-                  onPressed: _changed ? _save : null,
+                  onPressed: _changed || _profilePending ? _save : null,
                 ),
               ),
             ],

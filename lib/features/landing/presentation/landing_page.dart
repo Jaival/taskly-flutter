@@ -134,15 +134,15 @@ class _Hero extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              'Plan projects. Ship tasks. Together.',
+              'Team boards and personal tasks, on one pinboard.',
               style: theme.textTheme.displaySmall,
               textAlign: TextAlign.center,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Taskly keeps your projects, tasks and team in one place, on '
-            'your phone and in your browser.',
+            'Plan shared projects on a board, capture to-dos with quick add, '
+            'and keep working offline across web and Android.',
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -153,13 +153,6 @@ class _Hero extends StatelessWidget {
             onPressed: () => context.push(Routes.signUp),
             icon: const Icon(Icons.arrow_forward),
             label: const Text('Get started'),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Free. No credit card.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
           ),
         ],
       ),
@@ -225,7 +218,7 @@ class _Features extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            'Everything a small team needs',
+            'Built for small teams that ship',
             style: theme.textTheme.headlineMedium,
             textAlign: TextAlign.center,
           ),

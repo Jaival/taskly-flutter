@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/priority_colors.dart';
+import '../../../app/theme/status_colors.dart';
 import '../../../core/domain/task_status.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/priority_chip.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/undo_delete.dart';
@@ -52,32 +53,60 @@ class HomePage extends ConsumerWidget {
         );
     final projects = ref.watch(projectsProvider);
 
-    // A brand-new account: nothing to summarise yet.
+    final greeting = Text(switch (user?.firstName) {
+      final name? => 'Hi, $name',
+      null => 'Hi there',
+    }, style: Theme.of(context).textTheme.headlineSmall);
+
+    // A brand-new account: nothing to summarise yet. Keep the greeting header
+    // consistent across loading -> empty so the page does not flash.
     if (tasks case AsyncData(value: [])) {
       if (projects case AsyncData(value: [])) {
-        return EmptyState(
-          icon: Icons.waving_hand_outlined,
-          title: 'Welcome to Taskly',
-          message:
-              'Create a project to plan work with other people, or add a '
-              'task just for yourself.',
-          action: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              FilledButton.icon(
-                onPressed: () => _createProject(context),
-                icon: const Icon(Icons.folder_outlined),
-                label: const Text('Create a project'),
-              ),
-              OutlinedButton.icon(
-                // Once saved, the dashboard replaces this and lists it.
-                onPressed: () => showTaskForm(context),
-                icon: const Icon(Icons.task_alt_outlined),
-                label: const Text('Add a task'),
-              ),
-            ],
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: greeting,
+                ),
+                Expanded(
+                  child: EmptyState(
+                    icon: Icons.waving_hand_outlined,
+                    title: 'Welcome to Taskly',
+                    message:
+                        'Create a project to plan work with other people, or '
+                        'add a task just for yourself.',
+                    action: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: () => _createProject(context),
+                          icon: const Icon(Icons.folder_outlined),
+                          label: const Text('Create a project'),
+                        ),
+                        OutlinedButton.icon(
+                          // Once saved, the dashboard replaces this and lists it.
+                          onPressed: () => showTaskForm(context),
+                          icon: const Icon(Icons.task_alt_outlined),
+                          label: const Text('Add a task'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       }
@@ -85,10 +114,13 @@ class HomePage extends ConsumerWidget {
 
     final upNext = _UpNext(tasks: tasks, uid: user?.uid ?? '');
     final recent = _RecentProjects(projects: projects);
+    final stats = _Stats(tasks: tasks, projects: projects);
+    final progress = ProgressCard(tasks: tasks);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 900;
+        final colors = Theme.of(context).colorScheme;
         return Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -96,24 +128,44 @@ class HomePage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                Text(switch (user?.firstName) {
-                  final name? => 'Hi, $name',
-                  null => 'Hi there',
-                }, style: Theme.of(context).textTheme.headlineSmall),
+                greeting,
                 const SizedBox(height: AppSpacing.md),
-                _Stats(tasks: tasks, projects: projects),
-                ProgressCard(tasks: tasks),
-                const SizedBox(height: AppSpacing.lg),
                 if (wide)
+                  // Studio Pinboard: active tasks start at the top left, while
+                  // progress, counts and recent projects live in a quiet
+                  // right-hand studio margin.
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: upNext),
+                      Expanded(flex: 3, child: upNext),
                       const SizedBox(width: AppSpacing.lg),
-                      Expanded(child: recent),
+                      SizedBox(
+                        width: constraints.maxWidth >= 1040 ? 360 : 340,
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerLow,
+                            borderRadius: AppRadius.mdAll,
+                            border: Border.all(color: colors.outlineVariant),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              progress,
+                              const SizedBox(height: AppSpacing.sm),
+                              stats,
+                              const SizedBox(height: AppSpacing.md),
+                              recent,
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   )
                 else ...[
+                  stats,
+                  progress,
+                  const SizedBox(height: AppSpacing.lg),
                   upNext,
                   const SizedBox(height: AppSpacing.lg),
                   recent,
@@ -170,20 +222,23 @@ class _Stats extends ConsumerWidget {
             for (var start = 0; start < stats.length; start += perRow)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    for (final (i, stat)
-                        in stats.skip(start).take(perRow).indexed) ...[
-                      if (i > 0) const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: _StatCard(
-                          label: stat.label,
-                          count: stat.count,
-                          onTap: stat.onTap,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, stat)
+                          in stats.skip(start).take(perRow).indexed) ...[
+                        if (i > 0) const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: _StatCard(
+                            label: stat.label,
+                            count: stat.count,
+                            onTap: stat.onTap,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
           ],
@@ -226,14 +281,19 @@ class _StatCard extends StatelessWidget {
                 if (count == null)
                   const Skeleton(width: 32, height: 32)
                 else
-                  Text('$count', style: theme.textTheme.headlineMedium),
+                  Text(
+                    '$count',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   label,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -259,11 +319,12 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.sm,
       children: [
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ),
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
         TextButton(onPressed: onPressed, child: Text(linkLabel)),
       ],
     );
@@ -367,18 +428,37 @@ class _ProjectTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final members = project.memberIds.length;
+    final tabColor = Theme.of(context)
+        .extension<PriorityColors>()!
+        .of(project.priority);
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        onTap: () => context.go(Routes.project(project.id)),
-        leading: Icon(StatusChip.iconFor(project.status)),
-        title: Text(project.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          members == 1
-              ? project.status.label
-              : '${project.status.label} · $members members',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: tabColor, width: 3)),
         ),
-        trailing: PriorityChip(project.priority),
+        child: ListTile(
+          onTap: () => context.go(Routes.project(project.id)),
+          leading: Semantics(
+            label: '${project.priority.label} priority',
+            child: Icon(
+              StatusChip.iconFor(project.status),
+              color: Theme.of(context).colorScheme.statusColor(project.status),
+            ),
+          ),
+          title: Text(
+            project.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            members == 1
+                ? project.status.label
+                : '${project.status.label} · $members members',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ),
     );
   }

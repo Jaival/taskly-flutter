@@ -74,7 +74,11 @@ async function sameBytes(a, b) {
   const [x, y] = (await Promise.all([a.arrayBuffer(), b.arrayBuffer()])).map(
     (buffer) => new Uint8Array(buffer),
   );
-  return x.length === y.length && x.every((byte, i) => byte === y[i]);
+  if (x.length !== y.length) return false;
+  for (let i = 0; i < x.length; i++) {
+    if (x[i] !== y[i]) return false;
+  }
+  return true;
 }
 
 /// Looks for a newer version on the server and downloads it into [NEXT].
@@ -126,9 +130,13 @@ async function promote() {
   await caches.delete(NEXT);
 }
 
-async function announce(ready) {
+async function announce(ready, exclude = null) {
   const pages = await self.clients.matchAll({ type: 'window' });
-  for (const page of pages) page.postMessage({ type: 'update', ready });
+  for (const page of pages) {
+    if (exclude == null || page.id !== exclude.id) {
+      page.postMessage({ type: 'update', ready });
+    }
+  }
 }
 
 /// Answers from the cache, and from the network the first time.
@@ -211,7 +219,10 @@ self.addEventListener('message', (event) => {
     event.waitUntil(check().then(announce));
   } else if (type === 'apply') {
     event.waitUntil(
-      promote().then(() => event.source.postMessage({ type: 'reload' })),
+      promote().then(async () => {
+        await announce(false, event.source);
+        event.source.postMessage({ type: 'reload' });
+      }),
     );
   } else if (type === 'keep') {
     event.waitUntil(keep(urls ?? []));

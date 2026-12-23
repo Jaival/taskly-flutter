@@ -74,6 +74,15 @@ void main() {
       find.bySemanticsLabel('$label: $count');
 
   group('a new account is welcomed, and', () {
+    testWidgets('keeps the greeting visible when transitioning to welcome', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      expect(find.text('Hi, Ada'), findsOneWidget);
+      expect(find.text('Welcome to Taskly'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('can create a project right there', (tester) async {
       await pumpHome(tester);
       expect(find.text('Welcome to Taskly'), findsOneWidget);
@@ -140,6 +149,16 @@ void main() {
     expect(statCard('To do', 2), findsOneWidget);
     expect(statCard('In progress', 1), findsOneWidget);
     expect(statCard('Done', 1), findsOneWidget);
+    expect(
+      tester.getSemantics(statCard('Projects', 1)),
+      matchesSemantics(
+        label: 'Projects: 1',
+        isButton: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
   });
 
   testWidgets('up next lists the first open tasks in order', (tester) async {
@@ -327,7 +346,7 @@ void main() {
     });
   }
 
-  testWidgets('on wide screens, up next and projects sit side by side', (
+  testWidgets('on wide screens, up next sits beside the right studio margin', (
     tester,
   ) async {
     await seedProject('p1', name: 'Launch');
@@ -335,8 +354,36 @@ void main() {
     await pumpHome(tester, size: const Size(1400, 900));
 
     expect(
-      tester.getTopLeft(find.text('Up next')).dy,
-      tester.getTopLeft(find.text('Recent projects')).dy,
+      tester.getTopLeft(find.text('Up next')).dx,
+      lessThan(tester.getTopLeft(find.text('Recent projects')).dx),
     );
+    expect(
+      tester.getTopLeft(find.text('Up next')).dy,
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.text('Done in the last 7 days')).dy,
+      ),
+    );
+  });
+
+  testWidgets('lays out cleanly on wide screens at 200% text scale', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await seedProject('p1', name: 'A project with a rather long name');
+    await seedTask('a', title: 'A task with a rather long title too');
+    await seedTask('late', title: 'Late', dueInDays: -1, order: 2);
+    for (var day = 0; day < 7; day++) {
+      await seedTask(
+        'done$day',
+        title: 'Done $day',
+        status: 'complete',
+        doneDaysAgo: day,
+        order: 3 + day.toDouble(),
+      );
+    }
+    await pumpHome(tester, size: const Size(1400, 900));
+
+    expect(tester.takeException(), isNull);
   });
 }

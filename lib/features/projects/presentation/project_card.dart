@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/priority_colors.dart';
 import '../../../core/widgets/priority_chip.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -32,97 +33,108 @@ class ProjectCard extends ConsumerWidget {
     // Listens to the project's tasks; only cards on screen are built.
     final tasks = ref.watch(projectTasksProvider(project.id)).value;
 
+    final tabColor = theme.extension<PriorityColors>()!.of(project.priority);
+
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.go(Routes.project(project.id)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.xs,
-            AppSpacing.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  PriorityChip(project.priority),
-                  const Spacer(),
-                  ProjectActionsMenu(project: project, uid: uid),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: Text(
-                  project.name,
-                  style: theme.textTheme.titleMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: tabColor, width: 3)),
+        ),
+        child: InkWell(
+          onTap: () => context.go(Routes.project(project.id)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: PriorityChip(project.priority),
+                      ),
+                    ),
+                    ProjectActionsMenu(project: project, uid: uid),
+                  ],
                 ),
-              ),
-              if (project.description.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.sm),
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: Text(
-                    project.description,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    project.name,
+                    style: theme.textTheme.titleMedium,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ],
-              const Spacer(),
-              if (tasks != null && tasks.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    right: AppSpacing.sm,
-                    bottom: AppSpacing.sm,
-                  ),
-                  child: _TaskProgress(
-                    done: tasks.where((task) => task.isComplete).length,
-                    total: tasks.length,
-                  ),
-                ),
-              Row(
-                children: [
-                  // All the room that's left, so the label isn't cut short
-                  // on narrow cards.
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: StatusChip(project.status),
+                if (project.description.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: Text(
+                      project.description,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (others > 0)
-                    Tooltip(
-                      message:
-                          'Shared with $others '
-                          '${others == 1 ? 'person' : 'people'}',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.group_outlined,
-                            size: 18,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            '${others + 1}',
-                            style: theme.textTheme.labelMedium,
-                          ),
-                        ],
+                ],
+                const Spacer(),
+                if (tasks != null && tasks.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      right: AppSpacing.sm,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: _TaskProgress(
+                      done: tasks.where((task) => task.isComplete).length,
+                      total: tasks.length,
+                    ),
+                  ),
+                Row(
+                  children: [
+                    // All the room that's left, so the label isn't cut short
+                    // on narrow cards.
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: StatusChip(project.status),
                       ),
                     ),
-                  const SizedBox(width: AppSpacing.sm),
-                ],
-              ),
-            ],
+                    if (others > 0)
+                      Tooltip(
+                        message:
+                            'Shared with $others '
+                            '${others == 1 ? 'person' : 'people'}',
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.group_outlined,
+                              size: 18,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              '${others + 1}',
+                              style: theme.textTheme.labelMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -156,6 +168,7 @@ class _TaskProgress extends StatelessWidget {
             '$done/$total',
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

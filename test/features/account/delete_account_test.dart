@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskly/app/router.dart';
+import 'package:taskly/core/data/connection.dart';
 import 'package:taskly/features/account/data/account_deletion.dart';
 import 'package:taskly/features/auth/domain/auth_failure.dart';
 import 'package:taskly/features/auth/presentation/login_page.dart';
 import 'package:taskly/features/profile/data/user_profile_repository.dart';
 import 'package:taskly/features/profile/presentation/profile_page.dart';
 import 'package:taskly/features/projects/data/project_repository.dart';
+import 'package:taskly/features/sharing/data/invite_repository.dart';
 import 'package:taskly/features/tasks/data/task_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
@@ -53,6 +57,12 @@ void main() {
       'email': 'eve@example.com',
       'status': 'pending',
     });
+    await firestore.doc('invites/other_ada@example.com').set({
+      'projectId': 'other',
+      'invitedBy': 'bob',
+      'email': testUser.email,
+      'status': 'pending',
+    });
     for (final uid in [me, 'bob']) {
       await firestore.doc('tasks/$uid-task').set({
         'ownerId': uid,
@@ -71,6 +81,7 @@ void main() {
     expect(await exists('projects/mine/tasks/t1'), isFalse);
     expect(await exists('projects/mine/tasks/t2'), isFalse);
     expect(await exists('invites/mine_eve@example.com'), isFalse);
+    expect(await exists('invites/other_ada@example.com'), isFalse);
     expect(await exists('tasks/$me-task'), isFalse);
     expect(await exists('users/$me'), isFalse);
 
@@ -94,6 +105,7 @@ void main() {
         projects: ProjectRepository(firestore),
         tasks: TaskRepository(firestore),
         profiles: UserProfileRepository(firestore),
+        invites: InviteRepository(firestore),
       );
     });
 
@@ -137,6 +149,39 @@ void main() {
         password: FakeAuthRepository.defaultPassword,
       );
       expect(auth.accountDeleted, isTrue);
+    });
+
+    test('aborts before deleting auth when offline', () async {
+      final online = StreamController<bool>();
+      final connection = Connection(online.stream);
+      addTearDown(() async {
+        connection.dispose();
+        await online.close();
+      });
+      online.add(false);
+      await Future<void>.delayed(Duration.zero);
+
+      final offlineDeletion = AccountDeletion(
+        auth: auth,
+        projects: ProjectRepository(firestore, saved: connection.sentOrFail),
+        tasks: TaskRepository(firestore, saved: connection.sentOrFail),
+        profiles: UserProfileRepository(
+          firestore,
+          saved: connection.sentOrFail,
+        ),
+        invites: InviteRepository(firestore, saved: connection.sentOrFail),
+      );
+
+      await expectLater(
+        () => offlineDeletion.deleteAccount(
+          password: FakeAuthRepository.defaultPassword,
+        ),
+        throwsA(
+          isA<FirebaseException>().having((e) => e.code, 'code', 'unavailable'),
+        ),
+      );
+      expect(auth.accountDeleted, isFalse);
+      expect(auth.currentUser, isNotNull);
     });
   });
 

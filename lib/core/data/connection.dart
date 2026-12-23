@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +54,30 @@ class Connection extends ValueNotifier<bool> {
 
     addListener(check);
     // Whichever comes first; the other's result (or error) is dropped.
+    return Future.any([write, wentOffline.future])
+        .whenComplete(() => removeListener(check));
+  }
+
+  /// Waits for [write] to reach the server, failing immediately with
+  /// `unavailable` if the device is offline or goes offline while waiting.
+  Future<void> sentOrFail(Future<void> write) {
+    FirebaseException unavailable() => FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'unavailable',
+      message: 'The device is offline.',
+    );
+    if (!isOnline) {
+      write.ignore();
+      return Future.error(unavailable());
+    }
+    final wentOffline = Completer<void>();
+    void check() {
+      if (!isOnline && !wentOffline.isCompleted) {
+        wentOffline.completeError(unavailable());
+      }
+    }
+
+    addListener(check);
     return Future.any([write, wentOffline.future])
         .whenComplete(() => removeListener(check));
   }

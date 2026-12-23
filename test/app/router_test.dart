@@ -33,13 +33,22 @@ void main() {
     });
 
     test('ignores unsafe return paths', () {
-      for (final from in ['//evil.com', 'https://evil.com', '/login', '/']) {
+      for (final from in [
+        '//evil.com',
+        '/..//evil.com',
+        'https://evil.com',
+        '/%ZZ',
+        '/login',
+        '/',
+      ]) {
         final location = Uri(
           path: '/login',
           queryParameters: {'from': from},
         ).toString();
         expect(redirect(location, signedIn: true), Routes.home, reason: from);
       }
+      // Malformed percent-encoding directly in the query string too.
+      expect(redirect('/login?from=/%ZZ', signedIn: true), Routes.home);
     });
 
     test('leaves signed-in users on app pages', () {

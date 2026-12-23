@@ -8,10 +8,12 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/page_title.dart';
 import '../../../core/widgets/priority_chip.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/undo_delete.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../tasks/presentation/project_task_list.dart';
+import '../../tasks/presentation/task_card.dart';
 import '../data/project_repository.dart';
 import '../domain/project.dart';
 import 'project_actions_menu.dart';
@@ -72,9 +74,10 @@ class ProjectDetailPage extends ConsumerWidget {
             ),
           ),
           AsyncError() => ErrorState(
+            title: "Couldn't open this project",
             onRetry: () => ref.invalidate(projectProvider(projectId)),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => const _ProjectDetailSkeleton(),
         },
       ),
     );
@@ -90,6 +93,7 @@ class _ProjectDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uid = ref.watch(currentUserProvider)?.uid ?? '';
     final members = watchMembers(ref, project);
+    final view = ref.watch(taskViewProvider);
 
     final tasks = ProjectTaskList(
       projectId: project.id,
@@ -101,8 +105,9 @@ class _ProjectDetails extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Side by side when there's room, tasks first.
-        final wide = constraints.maxWidth >= 900;
+        // Side by side in list view when there's room; full width for the
+        // Kanban board so all three columns fit without horizontal scrolling.
+        final sideBySide = constraints.maxWidth >= 900 && view == TaskView.list;
         return Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -112,7 +117,7 @@ class _ProjectDetails extends ConsumerWidget {
               children: [
                 _Summary(project: project),
                 const SizedBox(height: AppSpacing.lg),
-                if (wide)
+                if (sideBySide)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -167,6 +172,40 @@ class _Summary extends StatelessWidget {
           Text(project.description, style: theme.textTheme.bodyLarge),
         ],
       ],
+    );
+  }
+}
+
+class _ProjectDetailSkeleton extends StatelessWidget {
+  const _ProjectDetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1200),
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: const [
+            Row(
+              children: [
+                Skeleton(width: 64, height: 22),
+                SizedBox(width: AppSpacing.md),
+                Skeleton(width: 92, height: 22),
+              ],
+            ),
+            SizedBox(height: AppSpacing.md),
+            Skeleton(width: 280, height: 18),
+            SizedBox(height: AppSpacing.lg),
+            TaskCardSkeleton(),
+            SizedBox(height: AppSpacing.xs),
+            TaskCardSkeleton(),
+            SizedBox(height: AppSpacing.xs),
+            TaskCardSkeleton(),
+          ],
+        ),
+      ),
     );
   }
 }

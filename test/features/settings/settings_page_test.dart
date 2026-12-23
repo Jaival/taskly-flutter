@@ -142,6 +142,9 @@ void main() {
       matchesSemantics(
         label: 'Taskly Violet theme',
         isButton: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
         hasSelectedState: true,
         isSelected: true,
       ),

@@ -727,7 +727,11 @@ void main() {
       expect(await taskActions(tester, 'Proofread'), ['Comments']);
       await tester.tap(find.text('Proofread'));
       await tester.pumpAndSettle();
+      // Viewers can open the read-only detail inspector, not the edit form.
       expect(find.text('Edit task'), findsNothing);
+      expect(find.text('Save'), findsNothing);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
 
       await tester.tap(checkboxFor('Proofread'));
       await tester.pumpAndSettle();
@@ -1089,6 +1093,55 @@ void main() {
 
       expect(find.byType(TaskCard), findsOneWidget);
       expect(find.text('Showing 1 of 3 tasks'), findsOneWidget);
+    });
+  });
+
+  group('200% text scale', () {
+    testWidgets('wide TasksPage and TaskCalendar lay out without overflow', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      // Four tasks on today so the calendar cell shows dots + "+".
+      for (var i = 1; i <= 4; i++) {
+        await seedTask(
+          'tasks/t$i',
+          title: 'Task $i',
+          dueInDays: 0,
+          order: i.toDouble(),
+        );
+      }
+
+      await pumpApp(
+        tester,
+        user: testUser,
+        firestore: firestore,
+        location: Routes.tasks,
+        size: const Size(1280, 900),
+      );
+      expect(find.text('New task'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byTooltip('Show as a calendar'));
+      await tester.pumpAndSettle();
+      expect(find.text('+'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('empty wide TasksPage avoids duplicate New task button', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: testUser,
+        firestore: firestore,
+        location: Routes.tasks,
+        size: const Size(1280, 900),
+      );
+      expect(find.text('No tasks yet'), findsOneWidget);
+      expect(find.text('Add a task'), findsOneWidget);
+      expect(find.text('New task'), findsNothing);
     });
   });
 }

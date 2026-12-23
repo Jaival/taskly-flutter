@@ -1,7 +1,12 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:taskly/app/router.dart';
 import 'package:taskly/core/domain/priority.dart';
 import 'package:taskly/features/my_tasks/domain/quick_add.dart';
 import 'package:taskly/features/tasks/domain/task_label.dart';
+
+import '../../helpers/pump_app.dart';
 
 void main() {
   // A Friday.
@@ -84,6 +89,17 @@ void main() {
       expect(parsed.title, 'Party feb 30');
     });
 
+    test('feb 29 advances to the next leap year instead of March 1', () {
+      // From a non-leap year.
+      expect(parse('Leap feb 29').dueDate, DateTime(2028, 2, 29));
+      // From after Feb 29 in a leap year.
+      final afterLeap = parseQuickAdd(
+        'Leap feb 29',
+        today: DateTime(2024, 3, 1),
+      );
+      expect(afterLeap.dueDate, DateTime(2028, 2, 29));
+    });
+
     test('"in" without a count is just a word', () {
       expect(parse('Check in with Bob').title, 'Check in with Bob');
     });
@@ -136,6 +152,13 @@ void main() {
     test('a "#" inside a word is not a label', () {
       expect(parse('Fix bug#12').title, 'Fix bug#12');
     });
+
+    test('a label longer than $maxLabelLength characters is left as text', () {
+      final longTag = '#${'a' * (maxLabelLength + 1)}';
+      final parsed = parse('Task $longTag');
+      expect(parsed.labels, isEmpty);
+      expect(parsed.title, 'Task $longTag');
+    });
   });
 
   test('marks where each detail is, to highlight it', () {
@@ -149,5 +172,28 @@ void main() {
 
   test('a line of only details has no title', () {
     expect(parse('today !high').title, isEmpty);
+  });
+
+  testWidgets('QuickAddField rejects titles over 200 characters', (
+    tester,
+  ) async {
+    final firestore = FakeFirebaseFirestore();
+    await pumpApp(
+      tester,
+      user: testUser,
+      firestore: firestore,
+      location: Routes.tasks,
+    );
+
+    final tooLong = 'a' * 201;
+    final field = find.widgetWithText(TextField, 'Quick add');
+    await tester.enterText(field, tooLong);
+    await tester.pump();
+    await tester.tap(find.byTooltip('Add task'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Keep the title under 200 characters.'), findsOneWidget);
+    expect(tester.widget<TextField>(field).controller!.text, tooLong);
+    expect((await firestore.collection('tasks').get()).docs, isEmpty);
   });
 }

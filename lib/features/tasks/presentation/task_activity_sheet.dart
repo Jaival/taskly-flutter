@@ -106,6 +106,7 @@ class TaskActivitySheet extends ConsumerStatefulWidget {
     required this.task,
     this.members,
     this.canModerate = false,
+    this.embedded = false,
   });
 
   /// A project task. Personal tasks have no comments.
@@ -118,6 +119,10 @@ class TaskActivitySheet extends ConsumerStatefulWidget {
   /// Whether the user may delete anyone's comment: owners and editors.
   /// Everyone can delete their own.
   final bool canModerate;
+
+  /// True when hosted inside `TaskDetailSheet`, which supplies the outer
+  /// header, close button, and height constraints.
+  final bool embedded;
 
   @override
   ConsumerState<TaskActivitySheet> createState() => _TaskActivitySheetState();
@@ -179,16 +184,26 @@ class _TaskActivitySheetState extends ConsumerState<TaskActivitySheet> {
       taskActivityProvider((projectId: task.projectId!, taskId: task.id)),
     );
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: math.min(640, MediaQuery.sizeOf(context).height * 0.8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    final content = Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.embedded) ...[
+            Text(
+              task.title,
+              style: theme.textTheme.titleMedium,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              'Comments and activity',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ] else
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -218,99 +233,105 @@ class _TaskActivitySheetState extends ConsumerState<TaskActivitySheet> {
                 ),
               ],
             ),
+          const SizedBox(height: AppSpacing.md),
+          Flexible(
+            child: switch (activity) {
+              AsyncData(value: []) => Text(
+                'No comments yet. Changes to the task will show here too.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              // Newest at the bottom, next to the box, and in view when
+              // the sheet opens.
+              AsyncData(value: final entries) => ListView.separated(
+                reverse: true,
+                shrinkWrap: true,
+                itemCount: entries.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (context, index) {
+                  final entry = entries[entries.length - 1 - index];
+                  return entry.isComment
+                      ? _Comment(
+                          key: ValueKey(entry.id),
+                          entry: entry,
+                          byYou: entry.authorId == uid,
+                          onDelete: entry.authorId == uid || widget.canModerate
+                              ? () => _delete(entry)
+                              : null,
+                        )
+                      : _Change(
+                          key: ValueKey(entry.id),
+                          entry: entry,
+                          uid: uid,
+                          members: widget.members,
+                        );
+                },
+              ),
+              AsyncError() => Text(
+                "Couldn't load the comments.",
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+              _ => const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.md),
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+            },
+          ),
+          if (_error case final error?) ...[
             const SizedBox(height: AppSpacing.md),
-            Flexible(
-              child: switch (activity) {
-                AsyncData(value: []) => Text(
-                  'No comments yet. Changes to the task will show here too.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                // Newest at the bottom, next to the box, and in view when
-                // the sheet opens.
-                AsyncData(value: final entries) => ListView.separated(
-                  reverse: true,
-                  shrinkWrap: true,
-                  itemCount: entries.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final entry = entries[entries.length - 1 - index];
-                    return entry.isComment
-                        ? _Comment(
-                            key: ValueKey(entry.id),
-                            entry: entry,
-                            byYou: entry.authorId == uid,
-                            onDelete:
-                                entry.authorId == uid || widget.canModerate
-                                ? () => _delete(entry)
-                                : null,
-                          )
-                        : _Change(
-                            key: ValueKey(entry.id),
-                            entry: entry,
-                            uid: uid,
-                            members: widget.members,
-                          );
-                  },
-                ),
-                AsyncError() => Text(
-                  "Couldn't load the comments.",
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                _ => const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.md),
-                    child: CircularProgressIndicator(),
-                  ),
-                ),
-              },
-            ),
-            if (_error case final error?) ...[
-              const SizedBox(height: AppSpacing.md),
-              FormError(error),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _comment,
-                    decoration: const InputDecoration(
-                      labelText: 'Add a comment',
-                      // The limit is enforced; a counter isn't worth the
-                      // space.
-                      counterText: '',
-                    ),
-                    textCapitalization: TextCapitalization.sentences,
-                    // Wraps as it grows, but Enter sends.
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.send,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 2000,
-                    // Instead of the default, which also leaves the box.
-                    onEditingComplete: _send,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                // Level with a one-line box, and with its last line when it
-                // has grown.
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: IconButton.filled(
-                    tooltip: 'Send',
-                    icon: const Icon(Icons.send),
-                    onPressed: _send,
-                  ),
-                ),
-              ],
-            ),
+            FormError(error),
           ],
-        ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _comment,
+                  decoration: const InputDecoration(
+                    labelText: 'Add a comment',
+                    // The limit is enforced; a counter isn't worth the
+                    // space.
+                    counterText: '',
+                  ),
+                  textCapitalization: TextCapitalization.sentences,
+                  // Wraps as it grows, but Enter sends.
+                  keyboardType: TextInputType.text,
+                  textInputAction: TextInputAction.send,
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: 2000,
+                  // Instead of the default, which also leaves the box.
+                  onEditingComplete: _send,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              // Level with a one-line box, and with its last line when it
+              // has grown.
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: IconButton.filled(
+                  tooltip: 'Send',
+                  icon: const Icon(Icons.send),
+                  onPressed: _send,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
+    );
+
+    if (widget.embedded) return content;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: math.min(640, MediaQuery.sizeOf(context).height * 0.8),
+      ),
+      child: content,
     );
   }
 }

@@ -435,15 +435,24 @@ final projectTasksProvider = StreamProvider.autoDispose
 /// The signed-in user's tasks in one project. For the Tasks page, which
 /// shows these beside personal tasks.
 ///
-/// `autoDispose` and restarted when the user changes, like
-/// [projectTasksProvider].
-final assignedTasksProvider = StreamProvider.autoDispose
-    .family<List<Task>, String>((ref, projectId) {
+/// Derived from [projectTasksProvider] so desktop sidebar counts, project
+/// views, and the Tasks page share a single Firestore listener per project.
+final assignedTasksProvider = Provider.autoDispose
+    .family<AsyncValue<List<Task>>, String>((ref, projectId) {
       final uid = ref.watch(currentUserProvider.select((user) => user?.uid));
-      if (uid == null) return Stream.value(const []);
-      return ref
-          .watch(taskRepositoryProvider)
-          .watchAssignedTasks(projectId, uid);
+      if (uid == null) return const AsyncData([]);
+      final tasks = ref.watch(projectTasksProvider(projectId));
+      // Preserve value and error state across Riverpod retries rather than
+      // turning a retrying error into a plain AsyncLoading (which would block
+      // myTasksProvider from skipping a failing project).
+      if (tasks.value case final all?) {
+        return AsyncData([
+          for (final task in all)
+            if (task.assigneeId == uid) task,
+        ]);
+      }
+      if (tasks.hasError) return AsyncError(tasks.error!, tasks.stackTrace!);
+      return const AsyncLoading();
     });
 
 /// A project task, by where it lives.

@@ -6,10 +6,12 @@ import 'empty_state.dart';
 class ErrorState extends StatelessWidget {
   const ErrorState({
     super.key,
-    this.message = 'Please check your connection and try again.',
+    this.title = "Couldn't load this page",
+    this.message = 'Check your connection and try again.',
     this.onRetry,
   });
 
+  final String title;
   final String message;
   final VoidCallback? onRetry;
 
@@ -17,7 +19,7 @@ class ErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: Icons.error_outline,
-      title: 'Something went wrong',
+      title: title,
       message: message,
       action: onRetry == null
           ? null

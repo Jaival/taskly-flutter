@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
 
@@ -19,6 +20,6 @@ Future<bool> saveFile(ExportFile file) async {
   web.document.body!.append(link);
   link.click();
   link.remove();
-  web.URL.revokeObjectURL(url);
+  Timer(const Duration(seconds: 1), () => web.URL.revokeObjectURL(url));
   return true;
 }
