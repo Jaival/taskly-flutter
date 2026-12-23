@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # Set by the release PR that release-please opens; don't edit it by hand. CI
 # adds the build number (the count of commits) to every release build.
-version: 2.1.0
+version: 2.2.0
 
 environment:
   sdk: ^3.13.0
