@@ -101,4 +101,43 @@ void main() {
 
     expect((await db.collection('invites').get()).docs, isEmpty);
   });
+
+  test(
+    'deleteProjectInvites handles empty sets and deletes all sent',
+    () async {
+      // Empty set does not throw.
+      await repository.deleteProjectInvites(
+        projectId: 'p1',
+        invitedBy: 'alice',
+      );
+
+      await invite('a@example.com');
+      await invite('b@example.com');
+      await invite('c@example.com', projectId: 'p2');
+
+      await repository.deleteProjectInvites(
+        projectId: 'p1',
+        invitedBy: 'alice',
+      );
+
+      final remaining = (await db.collection('invites').get()).docs;
+      expect(remaining, hasLength(1));
+      expect(remaining.single.data()['projectId'], 'p2');
+    },
+  );
+
+  test(
+    'deleteReceivedInvites deletes only pending invites for that email',
+    () async {
+      await invite('erin@example.com', projectId: 'p1');
+      await invite('erin@example.com', projectId: 'p2');
+      await invite('other@example.com', projectId: 'p1');
+
+      await repository.deleteReceivedInvites('  ERIN@example.com ');
+
+      final remaining = (await db.collection('invites').get()).docs;
+      expect(remaining, hasLength(1));
+      expect(remaining.single.data()['email'], 'other@example.com');
+    },
+  );
 }

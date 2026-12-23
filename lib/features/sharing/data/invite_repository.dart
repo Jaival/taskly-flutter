@@ -88,6 +88,9 @@ class InviteRepository {
   Future<void> cancel(Invite invite) =>
       _saved(_invites.doc(invite.id).delete());
 
+  /// Firestore allows at most 500 writes per batch.
+  static const _maxBatchWrites = 500;
+
   /// Deletes every invite [invitedBy] sent for the project, e.g. because
   /// the project is being deleted.
   Future<void> deleteProjectInvites({
@@ -98,11 +101,29 @@ class InviteRepository {
         .where('projectId', isEqualTo: projectId)
         .where('invitedBy', isEqualTo: invitedBy)
         .get();
-    final batch = _db.batch();
-    for (final doc in sent.docs) {
-      batch.delete(doc.reference);
+    await _deleteDocs(sent.docs);
+  }
+
+  /// Deletes pending invites addressed to [email], which must be the user's
+  /// verified email or the rules refuse the query.
+  Future<void> deleteReceivedInvites(String email) async {
+    final received = await _invites
+        .where('email', isEqualTo: Invite.normalizeEmail(email))
+        .where('status', isEqualTo: InviteStatus.pending.name)
+        .get();
+    await _deleteDocs(received.docs);
+  }
+
+  Future<void> _deleteDocs(List<QueryDocumentSnapshot<Invite>> docs) async {
+    if (docs.isEmpty) return;
+    for (var i = 0; i < docs.length; i += _maxBatchWrites) {
+      final batch = _db.batch();
+      final end = (i + _maxBatchWrites).clamp(0, docs.length);
+      for (var j = i; j < end; j++) {
+        batch.delete(docs[j].reference);
+      }
+      await _saved(batch.commit());
     }
-    await _saved(batch.commit());
   }
 }
 

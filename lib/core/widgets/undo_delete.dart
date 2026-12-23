@@ -12,7 +12,11 @@ class PendingDeletions extends Notifier<Set<String>> {
 
   void hide(String key) => state = {...state, key};
 
-  void show(String key) => state = {...state}..remove(key);
+  void show(String key) {
+    // The snackbar or delete can outlive the provider.
+    if (!ref.mounted) return;
+    state = {...state}..remove(key);
+  }
 }
 
 final pendingDeletionsProvider =
@@ -82,7 +86,9 @@ Future<void> _deleteUnlessUndone({
   try {
     await delete();
   } on Exception {
-    messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
+    if (messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
+    }
   } finally {
     // Deleted: it's already gone from the lists. Failed: show it again.
     pending.show(key);
