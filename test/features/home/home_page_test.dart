@@ -140,6 +140,16 @@ void main() {
     expect(statCard('To do', 2), findsOneWidget);
     expect(statCard('In progress', 1), findsOneWidget);
     expect(statCard('Done', 1), findsOneWidget);
+    expect(
+      tester.getSemantics(statCard('Projects', 1)),
+      matchesSemantics(
+        label: 'Projects: 1',
+        isButton: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
   });
 
   testWidgets('up next lists the first open tasks in order', (tester) async {
