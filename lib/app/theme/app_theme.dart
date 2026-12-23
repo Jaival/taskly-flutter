@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_motion.dart';
 import 'app_palette.dart';
@@ -13,16 +12,18 @@ import 'priority_colors.dart';
 
 typedef TextThemeBuilder = TextTheme Function(TextTheme base);
 
-/// Pairs Space Grotesk for headings and counters with DM Sans for UI body copy.
+/// Pairs bundled Space Grotesk for headings and counters with DM Sans for UI
+/// body copy so offline first-launches never fetch or flash fonts.
 TextTheme _studioPinboardTextTheme(TextTheme base) {
-  final body = GoogleFonts.dmSansTextTheme(base);
-  TextStyle? heading(TextStyle? style, {FontWeight? weight}) => style == null
-      ? null
-      : GoogleFonts.spaceGrotesk(textStyle: style, fontWeight: weight);
+  final body = base.apply(fontFamily: 'DM Sans');
+  TextStyle? heading(TextStyle? style, {FontWeight? weight}) => style?.copyWith(
+    fontFamily: 'Space Grotesk',
+    fontWeight: weight ?? style.fontWeight,
+  );
   return body.copyWith(
-    displayLarge: heading(base.displayLarge),
-    displayMedium: heading(base.displayMedium),
-    displaySmall: heading(base.displaySmall),
+    displayLarge: heading(base.displayLarge, weight: FontWeight.w600),
+    displayMedium: heading(base.displayMedium, weight: FontWeight.w600),
+    displaySmall: heading(base.displaySmall, weight: FontWeight.w600),
     headlineLarge: heading(base.headlineLarge, weight: FontWeight.w600),
     headlineMedium: heading(base.headlineMedium, weight: FontWeight.w600),
     headlineSmall: heading(base.headlineSmall, weight: FontWeight.w600),
@@ -36,8 +37,7 @@ TextTheme _studioPinboardTextTheme(TextTheme base) {
 class AppTheme {
   const AppTheme({this.textThemeBuilder = _studioPinboardTextTheme});
 
-  /// Applies the app font. Tests replace this to avoid fetching fonts over the
-  /// network.
+  /// Applies the app font. Tests may replace this to use the test font metrics.
   final TextThemeBuilder textThemeBuilder;
 
   /// The themes for [palette]. [deviceColors] are for [AppPalette.device].

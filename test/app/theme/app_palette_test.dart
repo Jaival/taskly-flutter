@@ -119,6 +119,17 @@ void main() {
       expect(primaries, hasLength(palettes.length));
     }
   });
+
+  test('AppTheme pairs bundled Space Grotesk headings with DM Sans body', () {
+    final theme = const AppTheme().light(AppPalette.taskly);
+    expect(theme.textTheme.displayLarge?.fontFamily, 'Space Grotesk');
+    expect(theme.textTheme.headlineMedium?.fontFamily, 'Space Grotesk');
+    expect(theme.textTheme.titleLarge?.fontFamily, 'Space Grotesk');
+    expect(theme.textTheme.titleMedium?.fontFamily, 'Space Grotesk');
+    expect(theme.textTheme.bodyLarge?.fontFamily, 'DM Sans');
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'DM Sans');
+    expect(theme.textTheme.labelMedium?.fontFamily, 'DM Sans');
+  });
 }
 
 TextTheme _same(TextTheme base) => base;

@@ -21,7 +21,6 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   go_router: ^18.0.1
-  google_fonts: ^8.2.1
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   web: ^1.1.1
@@ -42,6 +41,32 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/fonts/DMSans-OFL.txt
+    - assets/fonts/SpaceGrotesk-OFL.txt
+
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-SemiBold.ttf
+          weight: 600
+    - family: Space Grotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/SpaceGrotesk-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
+          weight: 700
+    # Satisfy Flutter web's built-in Roboto fallback check so CanvasKit/Skwasm
+    # never downloads Roboto from fonts.gstatic.com on startup.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+          weight: 400
 
 # App icons for every platform, from assets/icon/ (drawn by
 # tool/make_icons.py). Regenerate with `dart run flutter_launcher_icons`.
