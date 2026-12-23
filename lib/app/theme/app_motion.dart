@@ -6,9 +6,6 @@ abstract final class AppMotion {
   /// Strong ease-out for entrances, state toggles and route transitions.
   static const Curve easeOut = Cubic(0.23, 1, 0.32, 1);
 
-  /// Strong ease-in-out for on-screen movement.
-  static const Curve easeInOut = Cubic(0.77, 0, 0.175, 1);
-
   /// Smooth deceleration curve for sheets and drawers.
   static const Curve easeDrawer = Cubic(0.32, 0.72, 0, 1);
 

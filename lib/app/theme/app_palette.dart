@@ -21,7 +21,6 @@ class PaletteTokens {
     required this.onPrimary,
     required this.destructive,
     required this.onDestructive,
-    required this.success,
     required this.urgent,
     required this.high,
     required this.medium,
@@ -48,7 +47,7 @@ class PaletteTokens {
   final Color border;
   final Color input;
 
-  /// Icons and text that should recede, like days outside the month.
+  /// Secondary outlines and muted icons/text (such as days outside the month).
   final Color outline;
 
   /// Buttons, checked boxes, the selected destination, focus.
@@ -57,7 +56,6 @@ class PaletteTokens {
 
   final Color destructive;
   final Color onDestructive;
-  final Color success;
 
   /// Priority colours. Low priority has none of its own: it's grey.
   final Color urgent;
@@ -216,13 +214,13 @@ enum AppPalette {
     lightPrimary: Color(0xFF007A55),
     darkPrimary: Color(0xFF00D492),
   ),
-  // The light accent is a shade darker than shadcn's, so text on it is
-  // readable.
+  // Magenta-rose keeps primary actions visually distinct from destructive red
+  // while meeting WCAG AA contrast.
   rose(
     'Rose',
     _stone,
-    lightPrimary: Color(0xFFC70036),
-    darkPrimary: Color(0xFFFF637E),
+    lightPrimary: Color(0xFFB81466),
+    darkPrimary: Color(0xFFF472B6),
   ),
   // Orange is the accent here, so high priority is amber instead. The light
   // accent is a shade darker than shadcn's, so white text on it is readable.
@@ -306,7 +304,6 @@ enum AppPalette {
         onPrimary: onLightPrimary,
         destructive: const Color(0xFFC81E1E),
         onDestructive: const Color(0xFFFFFFFF),
-        success: const Color(0xFF008A33),
         urgent: const Color(0xFFDC2626),
         high: lightHigh,
         medium: lightMedium,
@@ -326,7 +323,6 @@ enum AppPalette {
         onPrimary: onDarkPrimary,
         destructive: const Color(0xFFFF6467),
         onDestructive: g.canvasDark,
-        success: const Color(0xFF00C950),
         urgent: const Color(0xFFF87171),
         high: darkHigh,
         medium: darkMedium,

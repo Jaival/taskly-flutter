@@ -312,7 +312,7 @@ class BoardCard extends ConsumerWidget {
         decoration: BoxDecoration(
           border: stripeColor == null
               ? null
-              : Border(left: BorderSide(color: stripeColor, width: 4)),
+              : Border(left: BorderSide(color: stripeColor, width: 3)),
         ),
         child: InkWell(
           onTap: canEdit

@@ -125,7 +125,10 @@ class TaskCard extends ConsumerWidget {
                   : WidgetStateProperty.resolveWith(
                       (states) => states.contains(WidgetState.selected)
                           ? colors.primary
-                          : priorityColors.tint(task.priority, colors.surface),
+                          : priorityColors.tint(
+                              task.priority,
+                              theme.cardTheme.color ?? colors.surface,
+                            ),
                     ),
               onChanged: canChangeStatus
                   ? (value) => _setComplete(context, ref, value ?? false)
@@ -205,7 +208,7 @@ class TaskCard extends ConsumerWidget {
         decoration: BoxDecoration(
           border: stripeColor == null
               ? null
-              : Border(left: BorderSide(color: stripeColor, width: 4)),
+              : Border(left: BorderSide(color: stripeColor, width: 3)),
         ),
         child: InkWell(
           onTap: canEdit

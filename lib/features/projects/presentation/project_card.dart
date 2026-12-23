@@ -39,7 +39,7 @@ class ProjectCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: tabColor, width: 4)),
+          border: Border(top: BorderSide(color: tabColor, width: 3)),
         ),
         child: InkWell(
           onTap: () => context.go(Routes.project(project.id)),
@@ -168,6 +168,7 @@ class _TaskProgress extends StatelessWidget {
             '$done/$total',
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

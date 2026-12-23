@@ -31,7 +31,10 @@ class ChecklistProgress extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Text(
             '$done/$total',
-            style: theme.textTheme.labelMedium?.copyWith(color: color),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: color,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),

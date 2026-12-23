@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/priority_colors.dart';
+import '../../../app/theme/status_colors.dart';
 import '../../../core/domain/task_status.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/skeleton.dart';
@@ -280,7 +281,12 @@ class _StatCard extends StatelessWidget {
                 if (count == null)
                   const Skeleton(width: 32, height: 32)
                 else
-                  Text('$count', style: theme.textTheme.headlineMedium),
+                  Text(
+                    '$count',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   label,
@@ -429,13 +435,16 @@ class _ProjectTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: tabColor, width: 4)),
+          border: Border(top: BorderSide(color: tabColor, width: 3)),
         ),
         child: ListTile(
           onTap: () => context.go(Routes.project(project.id)),
           leading: Semantics(
             label: '${project.priority.label} priority',
-            child: Icon(StatusChip.iconFor(project.status)),
+            child: Icon(
+              StatusChip.iconFor(project.status),
+              color: Theme.of(context).colorScheme.statusColor(project.status),
+            ),
           ),
           title: Text(
             project.name,

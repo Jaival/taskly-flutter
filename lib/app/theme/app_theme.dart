@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -102,11 +103,18 @@ class AppTheme {
       rounded(AppRadius.smAll),
     );
 
+    final isMobile =
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+
     return base.copyWith(
       textTheme: textThemeBuilder(base.textTheme),
-      // Replace Material 3's slow 450ms InkSparkle with instant hover/press
-      // feedback so frequent workspace clicks feel immediate.
-      splashFactory: NoSplash.splashFactory,
+      // Keep crisp touch ripples on mobile; use instant hover/press feedback on
+      // desktop and web so frequent workspace clicks feel immediate.
+      splashFactory: isMobile
+          ? InkRipple.splashFactory
+          : NoSplash.splashFactory,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           // Keep native back gestures on mobile; use snappy studio transitions

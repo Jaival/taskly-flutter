@@ -31,7 +31,10 @@ class LabelChip extends StatelessWidget {
         bottom: AppSpacing.xs / 2,
       ),
       decoration: ShapeDecoration(
-        color: colors.tint(label.color, theme.colorScheme.surface),
+        color: colors.tint(
+          label.color,
+          theme.cardTheme.color ?? theme.colorScheme.surface,
+        ),
         shape: const StadiumBorder(),
       ),
       child: Row(
@@ -75,22 +78,6 @@ class LabelDot extends StatelessWidget {
         color: Theme.of(context).extension<LabelColors>()!.of(color),
         shape: BoxShape.circle,
       ),
-    );
-  }
-}
-
-/// A task's labels on a card, wrapping onto more lines if need be.
-class TaskLabels extends StatelessWidget {
-  const TaskLabels(this.labels, {super.key});
-
-  final List<TaskLabel> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: [for (final label in labels) LabelChip(label)],
     );
   }
 }

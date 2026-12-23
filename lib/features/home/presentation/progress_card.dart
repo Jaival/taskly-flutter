@@ -123,7 +123,12 @@ class _Summary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${stats.done}', style: theme.textTheme.headlineMedium),
+              Text(
+                '${stats.done}',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 'Done in the last 7 days',
